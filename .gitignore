@@ -1,6 +1,7 @@
 .env
 .env.*
 node_modules/
+.venv/
 demo/app.js
 __pycache__/
 *.log
