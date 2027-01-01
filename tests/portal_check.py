@@ -19,7 +19,7 @@ from tests.stack import Stack, require
 
 
 def authenticate(browser, credentials):
-    page = browser.new_page(locale='zh-CN')
+    page = browser.new_context(locale='zh-CN').new_page()
     page.goto(SITE + '/')
     page.locator('#username').fill(credentials[0])
     page.locator('#password').fill(credentials[1])
@@ -94,6 +94,14 @@ def exercise(admin, channel):
                 page.set_viewport_size({'width': 390, 'height': 844})
                 require(page.evaluate('document.documentElement.scrollWidth <= innerWidth'),
                         'Narrow screen overflow')
+                security_link = page.locator('nav a[href$="/account-security/signing-in"]').get_attribute('href')
+                require(security_link == account['account'] + 'account-security/signing-in',
+                        'Invalid account security path')
+                security_page = page.context.new_page()
+                security_page.goto(security_link)
+                security_page.locator('main').wait_for()
+                require(security_page.url == security_link, 'Account security redirect')
+                security_page.close()
                 print('PASS app manager denied portal administration', flush=True)
 
                 panel, profile = authenticate(browser, admin_login)

@@ -170,7 +170,7 @@ onMounted(refresh)
       <span class="section">我的账号</span>
       <button v-if="!me.admin" class="active" @click="navigate('home')"><LayoutDashboard/>个人中心</button>
       <a :href="me.account"><UserRound/>个人资料<ArrowUpRight class="ml-auto"/></a>
-      <a :href="me.account+'#/account-security/signing-in'"><ShieldCheck/>账号安全<ArrowUpRight class="ml-auto"/></a>
+      <a :href="me.account+'account-security/signing-in'"><ShieldCheck/>账号安全<ArrowUpRight class="ml-auto"/></a>
     </nav>
     <div class="identity">
       <span class="avatar">{{me.username[0].toUpperCase()}}</span>

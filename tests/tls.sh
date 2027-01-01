@@ -39,8 +39,10 @@ done
 # The parent directory is mode 0700 and disappears with the hosted VM.
 chmod 644 "$dir/db_password" "$dir/tls_key.pem" "$dir/pg/"*password
 cp "$dir/db_password" "$dir/pg/runtime_password"
-sed -e 's/listen 192\.0\.2\.10:/listen 127.0.0.1:/' \
-    -e 's/listen 10\.20\.0\.10:/listen 127.0.0.2:/' \
+# Isolate the host-network CI proxy from services on the runner's public TLS port.
+# curl keeps the original HTTPS origin and certificate checks via --connect-to.
+sed -e 's/listen 192\.0\.2\.10:443/listen 127.0.0.1:19443/' \
+    -e 's/listen 10\.20\.0\.10:443/listen 127.0.0.2:19443/' \
     -e 's/allow 10\.20\.0\.0\/24/allow 127.0.0.1\/32/' \
     deploy/nginx.conf.example > "$dir/proxy.conf"
 phase=database
@@ -75,7 +77,7 @@ phase=startup
 path=/realms/work/.well-known/openid-configuration
 public() {
   curl -sS --noproxy '*' --connect-timeout 3 --max-time 10 --cacert "$dir/db_ca.pem" \
-    --resolve "$PUBLIC_HOST:443:127.0.0.1" "$@"
+    --connect-to "$PUBLIC_HOST:443:127.0.0.1:19443" "$@"
 }
 ready=false
 for attempt in {1..90}; do
@@ -94,6 +96,7 @@ if [[ "$ready" != true ]]; then
   echo 'FAIL TLS readiness'
   "${compose[@]}" ps -a --format '{{.Service}} {{.State}} {{.ExitCode}}'
   "${compose[@]}" logs identity proxy db >"$dir/logs" 2>&1
+  grep -Eio 'bind\(\) .* failed \([0-9]+:|cannot load certificate( key)?|BIO_new_file|key values mismatch|invalid parameter|unknown directive|open\(\) .* failed \([0-9]+:' "$dir/logs" | sed -E 's/\(\) .* failed/() failed/' | sort -u || true
   grep -Eio '([A-Za-z]+Exception|[A-Za-z]+Error|permission denied for [a-z]+|certificate verify failed|connection refused|command not found|address already in use|no such file or directory|password authentication failed|must be owner of [a-z]+|curl: \([0-9]+\)|HTTP [0-9]+)' "$dir/logs" "$dir/curl" | sort -u || true
   exit 1
 fi
@@ -112,7 +115,7 @@ for blocked in /admin/ /realms/master/.well-known/openid-configuration /health /
 done
 admin() {
   curl -sS --noproxy '*' --max-time 10 --cacert "$dir/db_ca.pem" --interface "$1" \
-    --resolve "$ADMIN_HOST:443:127.0.0.2" -o /dev/null -w '%{http_code}' "https://$ADMIN_HOST/admin/realms/work"
+    --connect-to "$ADMIN_HOST:443:127.0.0.2:19443" -o /dev/null -w '%{http_code}' "https://$ADMIN_HOST/admin/realms/work"
 }
 [[ "$(admin 127.0.0.3)" == 403 ]]
 [[ "$(admin 127.0.0.1)" == 401 ]]
@@ -128,7 +131,7 @@ if grep -Fq "$marker" "$dir/access" "$dir/logs"; then exit 1; fi
 echo 'PASS request markers absent from access and service logs'
 phase=rotation
 serial() {
-  openssl s_client -connect 127.0.0.1:443 -servername "$PUBLIC_HOST" </dev/null 2>/dev/null | openssl x509 -noout -serial
+  openssl s_client -connect 127.0.0.1:19443 -servername "$PUBLIC_HOST" </dev/null 2>/dev/null | openssl x509 -noout -serial
 }
 before="$(serial)"
 issue "$dir/edge/public" "$PUBLIC_HOST" "DNS:$PUBLIC_HOST"
