@@ -11,6 +11,17 @@ permissions:
   contents: read
 
 jobs:
+  tls:
+    name: HTTPS, database privileges, isolation and rotation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Exercise the production-mode template in an isolated fixture
+        run: bash tests/tls.sh
+
   s0:
     name: S0 isolated startup and persistence
     runs-on: ubuntu-24.04
