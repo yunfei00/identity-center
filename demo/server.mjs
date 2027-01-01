@@ -1,12 +1,13 @@
 import http from 'node:http';
 import {readFileSync} from 'node:fs';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
-import {decide} from './policy.mjs';
+import {decide,confirmManagement} from './policy.mjs';
 const client = process.env.APP_ID;
 if(!['catalog','records'].includes(client)) throw Error('Unknown client');
 const url = 'http://127.0.0.1:8180', realm='work';
 const issuer = url+'/realms/'+realm;
 const keys = createRemoteJWKSet(new URL('http://identity:8080/realms/work/protocol/openid-connect/certs'));
+const userinfo = 'http://identity:8080/realms/work/protocol/openid-connect/userinfo';
 const html = readFileSync('index.html'), script = readFileSync('app.js');
 http.createServer(async (req,res)=>{
   res.setHeader('Cache-Control','no-store');
@@ -27,7 +28,13 @@ http.createServer(async (req,res)=>{
   try {
     const {payload}=await jwtVerify(token,keys,{issuer,audience:client+'-api',algorithms:['RS256'],
         requiredClaims:['exp','iat','sub']});
-    const status=decide(payload,client,path.slice(1));
+    let status=decide(payload,client,path.slice(1));
+    if(status===200 && path==='/manage'){
+      status=await confirmManagement(payload,client,()=>fetch(userinfo,{
+        headers:{Authorization:'Bearer '+token},redirect:'error',
+        cache:'no-store',signal:AbortSignal.timeout(3000)
+      }));
+    }
     return send(status,{allowed:status===200});
   }catch(e){
     const unavailable = e.code==='ERR_JWKS_TIMEOUT'||e instanceof TypeError;

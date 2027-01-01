@@ -51,6 +51,21 @@
             "id.token.claim": "false",
             "access.token.claim": "true"
           }
+        },
+        {
+          "name": "live-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "catalog",
+            "claim.name": "live_roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "userinfo.token.claim": "true",
+            "access.token.claim": "false",
+            "id.token.claim": "false",
+            "introspection.token.claim": "false"
+          }
         }
       ]
     },
@@ -89,6 +104,21 @@
             "included.custom.audience": "records-api",
             "id.token.claim": "false",
             "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "live-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "records",
+            "claim.name": "live_roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "userinfo.token.claim": "true",
+            "access.token.claim": "false",
+            "id.token.claim": "false",
+            "introspection.token.claim": "false"
           }
         }
       ]

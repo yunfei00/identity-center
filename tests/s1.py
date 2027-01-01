@@ -95,6 +95,31 @@ def wrong_audience(admin, pairs):
     print('PASS wrong audience rejected independently of azp', flush=True)
 
 
+def rotate(stack, pairs, user, grants):
+    # Let both verifiers leave their normal JWKS reload cooldown.
+    time.sleep(31)
+    admin = stack.admin()
+    old = pairs['catalog']['access_token']
+    admin.api('/users/' + user, 'PUT', {'email': 'changed@example.invalid'})
+    admin.api('/components', 'POST', {
+        'name': 'test-rotation', 'providerId': 'rsa-generated',
+        'providerType': 'org.keycloak.keys.KeyProvider', 'parentId': admin.api()['id'],
+        'config': {'priority': ['200'], 'enabled': ['true'], 'active': ['true'],
+                   'algorithm': ['RS256'], 'keySize': ['2048']}})
+    for app in pairs:
+        pairs[app] = refresh(app, pairs[app])
+    new = pairs['catalog']['access_token']
+    require(claims(new)['sub'] == user and claims(new)['iss'] == ISSUER, 'Subject changed')
+    def kid(token):
+        head = token.split('.')[0]
+        return json.loads(base64.urlsafe_b64decode(head + '=' * (-len(head) % 4)))['kid']
+    require(kid(new) != kid(old), 'Expected active signing key change')
+    matrix(pairs, grants)
+    check_api('catalog', old, PERMISSIONS['manager'])
+    print('PASS signing key rotation with old key overlap and stable subject', flush=True)
+    return admin
+
+
 def run_browser(stack, browser):
     admin = stack.admin()
     username = 'test-' + secrets.token_hex(6)
@@ -116,6 +141,7 @@ def run_browser(stack, browser):
             page.locator('#' + action).click()
             page.locator('#result').filter(has_text=str(status)).wait_for()
     matrix(pairs, grants)
+    admin = rotate(stack, pairs, user, grants)
     wrong_audience(admin, pairs)
 
     for next_grants in [{'catalog': 'access', 'records': 'manager'},
@@ -130,10 +156,12 @@ def run_browser(stack, browser):
         matrix(pairs, next_grants)
         grants = next_grants
     print(f'PASS grant removal confirmed on refresh within {time.monotonic()-started:.2f}s', flush=True)
-    check_api('records', prior['records']['access_token'], PERMISSIONS['manager'])
+    check_api('records', prior['records']['access_token'], (200, 403))
+    print('PASS old manager token denied immediately after role removal', flush=True)
 
     started = time.monotonic()
     admin.api(f'/users/{user}/logout', 'POST')
+    check_api('records', prior['records']['access_token'], (200, 401))
     for app in APPS:
         refresh(app, pairs[app], denied=True)
     print(f'PASS revoked session refresh denied within {time.monotonic()-started:.2f}s', flush=True)
@@ -146,8 +174,9 @@ def run_browser(stack, browser):
     started = time.monotonic()
     admin.api(f'/users/{user}', 'PUT', {'enabled': False})
     refresh('catalog', active, denied=True)
+    check_api('catalog', old, (200, 401))
     print(f'PASS disabled account refresh denied within {time.monotonic()-started:.2f}s', flush=True)
-    check_api('catalog', old, PERMISSIONS['manager'])
+    print('PASS online management denied before access token expiry', flush=True)
     return prior['records']['access_token'], old
 
 
@@ -157,10 +186,10 @@ def verify_expiry(old_tokens):
         payload = claims(token)
         require(payload['exp'] - payload['iat'] == 300, 'Expected full 300s lifetime')
         expirations.append((payload['exp'], payload['azp'], token))
-    print('PASS existing tokens still accepted, waiting for real expiration', flush=True)
+    print('PASS offline reads only, waiting for real expiration', flush=True)
     time.sleep(max(0, min(expirations)[0] - 2 - time.time()))
     for _, app, token in expirations:
-        check_api(app, token, PERMISSIONS['manager'])
+        check_api(app, token, (200, 503))
     for expires, app, token in sorted(expirations):
         time.sleep(max(0, expires + 1 - time.time()))
         check_api(app, token, (401, 401))
@@ -177,6 +206,10 @@ def run():
                 old_tokens = run_browser(stack, browser)
             finally:
                 browser.close()
+        stack.compose('stop', 'identity')
+        for app, token in zip(['records', 'catalog'], old_tokens):
+            check_api(app, token, (200, 503))
+        print('PASS offline management fails closed on provider outage', flush=True)
         verify_expiry(old_tokens)
 
 

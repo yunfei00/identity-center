@@ -2,3 +2,6 @@ services:
   catalog:
     build:
       context: ./.old-client/demo
+  records:
+    build:
+      context: ./.old-client/demo

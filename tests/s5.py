@@ -91,7 +91,7 @@ def run():
         target.database('pg_restore', '--exit-on-error', '--single-transaction', '--no-owner',
                         '--no-acl', '-U', 'identity', '-d', 'identity', data=backup)
         del backup
-        target.compose('--profile', 'demo', 'up', '--build', '-d', '--wait', 'catalog')
+        target.compose('--profile', 'demo', 'up', '--build', '-d', '--wait', 'catalog', 'records')
         require(wait_ready() == keys, 'Signing key identifier changed on upgrade')
         # The restored master credentials come from the source DB.
         restored = Admin(previous.env['ADMIN_PASS'])
@@ -100,9 +100,13 @@ def run():
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(channel='chrome')
             try:
-                tokens = login(browser.new_page(), 'catalog', credentials)
+                context = browser.new_context()
+                tokens = login(context.new_page(), 'catalog', credentials)
                 check_api('catalog', tokens['access_token'], (200, 200))
-                print('PASS baseline web client login and API authorization', flush=True)
+                second = login(context.new_page(), 'records')
+                check_api('records', second['access_token'], (200, 403))
+                check_api('records', tokens['access_token'], (401, 401))
+                print('PASS both baseline web clients, SSO and API authorization', flush=True)
                 test_admin_mfa(restored, browser)
             finally:
                 browser.close()
