@@ -1,4 +1,20 @@
-# 1.0.0 验证记录
+# 验证记录
+
+## 中文门户开发分支
+
+在 [分支验收](https://github.com/yunfei00/identity-center/actions/runs/53184343467) 中使用代码提交 `bb2d2a6`、一次性凭据、隔离数据卷和合成账号。试用边界见 [门户说明](../portal/README.md)。
+
+| 状态 | 验证项 | 结果 |
+|---|---|---|
+| PASS | [门户与在线授权](https://github.com/yunfei00/identity-center/actions/runs/53184343467/job/164695068746) | Vue 构建、名额竞争、到期、普通用户越权拒绝、本人操作限制、CSRF 防护、直接角色、部门、管理撤权、停用、订阅续期、换绑与撤销 |
+| PASS | [Windows Edge](https://github.com/yunfei00/identity-center/actions/runs/53184343467/job/164695068954) | 登录页品牌、手机宽度布局、个人中心免重复登录、报表及桌面回调 |
+| PASS | [隔离 HTTPS](https://github.com/yunfei00/identity-center/actions/runs/53184343467/job/164695069018) | 使用独立测试端口验证上下游 TLS、数据库运行权限、管理入口隔离、日志标记、换证和并发读取 |
+| PASS | [升级回退](https://github.com/yunfei00/identity-center/actions/runs/53184343467/job/164695069277) | 隔离恢复、两个老客户端、合成管理账号 TOTP、回退至旧版本 |
+| PASS | [真实令牌时间边界](https://github.com/yunfei00/identity-center/actions/runs/53184343467/job/164695069137) | 撤权后管理操作立即拒绝。两个客户端过期前最后一次读取成功，过期后一秒读取遭拒 |
+| PASS | [启动及持久化](https://github.com/yunfei00/identity-center/actions/runs/53184343467/job/164695069061)、[登记](https://github.com/yunfei00/identity-center/actions/runs/53184343467/job/164695069233)、[依赖清单](https://github.com/yunfei00/identity-center/actions/runs/53184343467/job/164695069148) | 仅表示任务执行通过，镜像扫描结果仍须单独评审 |
+| NOT_RUN | 正式环境、收费与硬件许可 | 未接入支付、硬件设备识别或线下授权。门户仅限本机单进程开发 |
+
+## 1.0.0
 
 2027-01-02 复核。Windows 本机使用 Python 3.13.5 与 Node.js 24.14.0。[发布前完整验收](https://github.com/yunfei00/identity-center/actions/runs/53152048783) 覆盖代码提交 `9943b72`，镜像匹配风险另见[依赖清单](DEPENDENCIES.md)。详见[开发记录](PROGRESS.md)。
 

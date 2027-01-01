@@ -92,3 +92,13 @@
 - PASS · 显式创建浏览器上下文并等待品牌图加载后，本机 Edge 复验第二页单点登录。首次 [Chrome 门户作业](https://github.com/yunfei00/identity-center/actions/runs/53183413857/job/164692089156) 通过。
 - PASS · `npm --prefix portal run build`、`python -m unittest tests.license_check` 和本机独立测试域 `tests.portal_check.exercise`。覆盖四个请求争一份名额、到期边界、角色撤回、跨账号拒绝、绑定幂等、换绑、续期防重复和许可撤销。
 - NOT_RUN · 硬件识别、离线校验、真实支付、正式部署。当前只提供门户内在线试用，不改写演示客户端的业务逻辑。下一步检查完整分支 CI。
+
+## 2027-01-02 · 开发分支回归
+
+基线 `c679f30`。在 `bb2d2a6` 修正个人中心安全设置链接，增加第二标签页的路径断言。HTTPS 演练改用专用回环端口 19443，保留 HTTPS 地址、证书链验证和管理入口隔离断言，并仅补充错误类别。
+
+- PASS · [Windows 复测](https://github.com/yunfei00/identity-center/actions/runs/53183862458/job/164693504519) 与 [门户验收](https://github.com/yunfei00/identity-center/actions/runs/53183862458/job/164693504632)。
+- FAIL · [该轮 HTTPS 作业](https://github.com/yunfei00/identity-center/actions/runs/53183862458/job/164693504612) 显示数据库和身份服务运行中，测试代理以状态 1 退出。最初日志没有给出根因。
+- PASS · 本机 `bash -n tests/tls.sh`、`npm --prefix portal run build`、Edge 隔离验收及单独预览复核。签发合成订阅、绑定、验证和解绑、两个应用 SSO 和权限差异、安全设置页均符合预期。
+- PASS · [完整回归](https://github.com/yunfei00/identity-center/actions/runs/53184343467) 八个作业全部通过。S1 保留真实 300 秒寿命，两个示例在过期前仍可读取，在到期后一秒复测均拒绝旧令牌。测试端口调整后 HTTPS 演练通过，旧失败具体原因未证实。
+- NOT_RUN · 未合并主分支、发布正式版本、升级已有试用服务器或接入真实用户。下一阶段需按发布范围复核依赖风险、正式部署约束和商业授权策略。
