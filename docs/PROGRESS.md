@@ -102,3 +102,12 @@
 - PASS · 本机 `bash -n tests/tls.sh`、`npm --prefix portal run build`、Edge 隔离验收及单独预览复核。签发合成订阅、绑定、验证和解绑、两个应用 SSO 和权限差异、安全设置页均符合预期。
 - PASS · [完整回归](https://github.com/yunfei00/identity-center/actions/runs/53184343467) 八个作业全部通过。S1 保留真实 300 秒寿命，两个示例在过期前仍可读取，在到期后一秒复测均拒绝旧令牌。测试端口调整后 HTTPS 演练通过，旧失败具体原因未证实。
 - NOT_RUN · 未合并主分支、发布正式版本、升级已有试用服务器或接入真实用户。下一阶段需按发布范围复核依赖风险、正式部署约束和商业授权策略。
+
+## 2027-01-02 · 账号页风格与返回入口
+
+基线 `696d21a`。沿用原生账号表单和安全操作，统一 Summit 账户页与门户的页头、侧栏、输入控件、安全卡片及移动端布局。新增中英文首页链接，使用部署配置的固定门户地址。账号资料刷新和安全页跳转加入门户回归测试。
+
+- PASS · `python -m unittest discover -s tests` 15 项、`python -m unittest examples.reports.test_example tests.license_check` 4 项、`node --test tests/policy.test.mjs` 17 项及 `node --check themes/summit/account/resources/js/navigation.js`。
+- PASS · 本机隔离预览调用 `tests.portal_check.account_roundtrip`。普通账号和管理账号在 1360 像素资料页刷新后、390 像素安全页均可返回各自首页。核对两个页面的桌面与移动渲染。
+- FAIL · 首次补充检查在 320 像素的英文设备页等待桌面列表标识超时。PASS · 核对原生小屏布局的实际标题、列表和返回动作后，确认设备页无横向溢出，并成功回到门户。
+- NOT_RUN · 未调整腾讯云或生产实例。主题依赖 Keycloak 26.8.4 的界面结构，升级时需重新验证。下一步检查分支隔离验收。

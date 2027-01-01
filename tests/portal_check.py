@@ -32,6 +32,41 @@ def authenticate(browser, credentials):
     return page, info
 
 
+def account_roundtrip(page, profile):
+    """Follow real account links and use the explicit home action, including after reload."""
+    for path, selector, width in [('', 'main input#username', 1360),
+                                  ('account-security/signing-in', '[data-testid="password/credential-list"]', 390)]:
+        url = profile['account'] + path
+        account = page.context.new_page()
+        account.set_viewport_size({'width': width, 'height': 844})
+        try:
+            link = page.locator(f'nav a[href="{url}"]')
+            require(link.count() == 1, 'Expected account navigation link')
+            account.goto(link.get_attribute('href'))
+            account.locator(selector).wait_for()
+            require(account.url == url, 'Unexpected account redirect')
+            if not path:
+                account.reload()
+                account.locator(selector).wait_for()
+            home = account.get_by_role('link', name='返回主页', exact=True)
+            home.wait_for()
+            require(home.get_attribute('href') == SITE + '/', 'Wrong portal home')
+            require(account.locator('main').evaluate('el => el.scrollWidth <= el.clientWidth'),
+                    'Account horizontal overflow')
+            require(home.evaluate("""el => {
+              const rect = el.getBoundingClientRect()
+              return rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight
+            }"""), 'Return action outside viewport')
+            home.click()
+            account.locator('.shell .hero').wait_for()
+            require(account.url == SITE + '/', 'Did not return to portal')
+            require(account.locator('.metrics').count() == int(profile['admin']),
+                    'Wrong portal landing page')
+        finally:
+            account.close()
+    print('PASS profile, security and role-specific return to home', flush=True)
+
+
 def check_licences(personal, manager, user, headers, csrf):
     owner = {'Origin': SITE, 'X-IC-CSRF': csrf}
     terms = {'application': 'catalog', 'days': 30, 'seats': 1, 'plan': 'subscription'}
@@ -94,18 +129,12 @@ def exercise(admin, channel):
                 page.set_viewport_size({'width': 390, 'height': 844})
                 require(page.evaluate('document.documentElement.scrollWidth <= innerWidth'),
                         'Narrow screen overflow')
-                security_link = page.locator('nav a[href$="/account-security/signing-in"]').get_attribute('href')
-                require(security_link == account['account'] + 'account-security/signing-in',
-                        'Invalid account security path')
-                security_page = page.context.new_page()
-                security_page.goto(security_link)
-                security_page.locator('main').wait_for()
-                require(security_page.url == security_link, 'Account security redirect')
-                security_page.close()
+                account_roundtrip(page, account)
                 print('PASS app manager denied portal administration', flush=True)
 
                 panel, profile = authenticate(browser, admin_login)
                 require(profile['admin'], 'Missing delegated rights')
+                account_roundtrip(panel, profile)
                 headers = {'Origin': SITE, 'X-IC-CSRF': profile['csrf']}
                 http = panel.request
                 user = SITE + '/api/users/' + person

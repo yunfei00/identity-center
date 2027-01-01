@@ -24,6 +24,7 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME: bootstrap-admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${ADMIN_PASS:?Run init.py first}
       KC_HOSTNAME: http://127.0.0.1:8180
+      IC_PORTAL_URL: http://127.0.0.1:${IC_PORT:-8185}/
     depends_on:
       db:
         condition: service_healthy

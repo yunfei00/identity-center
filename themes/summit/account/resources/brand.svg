@@ -2,4 +2,4 @@
 <rect x="1" y="1" width="38" height="38" rx="12" fill="#1754dd"/>
 <path d="M6 28 18 9c1-1.6 3-1.6 4 0l5 8-4.6 2.6L20 16l-7 12Z" fill="white"/>
 <path d="M16 28 25 14l9 14h-6l-3-5-3 5Z" fill="#9ae8ff"/>
-<text x="51" y="27" font-size="20" font-weight="700" fill="#ffffff" font-family="Arial, sans-serif">Identity Center</text></svg>
+<text x="51" y="27" font-size="21" font-weight="700" letter-spacing="-.7" fill="#152743" font-family="Segoe UI,Arial,sans-serif">Identity Center</text></svg>

@@ -4,6 +4,10 @@
 
 根目录 Compose 将 `themes/summit` 只读挂载到 Keycloak。新建 work 自动选用 Summit，登录页继承 keycloak.v2，个人中心继承 keycloak.v3。保留原生表单、错误提示、语言、找回密码及多因素流程。管理台和 master 不换主题。图形、样式均由本站提供。
 
+个人资料、登录与验证、登录设备共用门户的山湖页头、卡片和导航风格。点击「返回主页」或左上角标志可回到门户，按当前会话显示个人中心或管理工作台。修改资料后先保存更改。返回地址使用主题的 `logoUrl`，不读取请求参数或浏览历史。
+
+本机预览需要运行[中文门户](../portal/README.md)。根目录 Compose 将 `IC_PORT`（默认 8185）传入 Keycloak 的 `IC_PORTAL_URL`。用 ZIP 启动时可将 `IC_PORTAL_URL` 设为实际的门户首页，例如 `http://127.0.0.1:8185/`。仅配置受信的本机回环或 HTTPS 地址。修改环境变量后重启身份服务。重启不会代替已有域的主题选择。
+
 已有测试域先挂载主题并重新创建 identity 容器，在 work 的 Realm settings → Themes 中记录旧值，将 Login theme 和 Account theme 改为 summit。使用独立窗口验证登录、个人资料、退出和再次登录。回退时先恢复原值、验证后再移除挂载。不要重建数据库或覆盖导入已有域。正式环境的主题交付独立评审。
 
 ## 2.0 及后续开发分支
