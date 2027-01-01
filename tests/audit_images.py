@@ -29,17 +29,22 @@ def images():
 def run():
     with tempfile.TemporaryDirectory() as tmp:
         archive = Path(tmp) / 'image.tar'
+        scanner = [
+            'docker', 'run', '--rm', '--user', f'{os.getuid()}:{os.getgid()}',
+            '--security-opt=no-new-privileges', '-e', 'HOME=/work',
+            '--cap-drop=ALL', '-e', 'GRYPE_DB_CACHE_DIR=/work/cache',
+            '-e', 'GRYPE_CHECK_FOR_APP_UPDATE=false', '-v', tmp + ':/work',
+        ]
+        # Seed the advisory DB once and keep the tarball scans offline.
+        subprocess.run([*scanner, SCANNER, 'db', 'update'], check=True)
         for image in images():
             subprocess.run(['docker', 'pull', '--quiet', image], check=True)
             image_id = subprocess.check_output(
                 ['docker', 'image', 'inspect', '--format={{.Id}}', image], text=True).strip()
             subprocess.run(['docker', 'save', '-o', str(archive), image_id], check=True)
             result = subprocess.run([
-                'docker', 'run', '--rm', '--user', f'{os.getuid()}:{os.getgid()}',
-                '--security-opt=no-new-privileges', '-e', 'HOME=/work',
-                '--cap-drop=ALL', '-e', 'GRYPE_DB_CACHE_DIR=/work/cache',
-                '-e', 'GRYPE_CHECK_FOR_APP_UPDATE=false', '-v', tmp + ':/work', SCANNER,
-                'docker-archive:/work/image.tar', '-o', 'json', '--quiet',
+                *scanner, '--network=none', '-e', 'GRYPE_DB_AUTO_UPDATE=false', SCANNER,
+                'docker-archive:/work/image.tar', '-o', 'json',
             ], check=True, stdout=subprocess.PIPE)
             report = json.loads(result.stdout)
             counts = collections.Counter(
