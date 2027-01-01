@@ -32,6 +32,7 @@ def run():
         scanner = [
             'docker', 'run', '--rm', '--user', f'{os.getuid()}:{os.getgid()}',
             '--security-opt=no-new-privileges', '-e', 'HOME=/work',
+            '-e', 'TMPDIR=/work', '--tmpfs', '/tmp:rw,nosuid,nodev,noexec,mode=1777',
             '--cap-drop=ALL', '-e', 'GRYPE_DB_CACHE_DIR=/work/cache',
             '-e', 'GRYPE_CHECK_FOR_APP_UPDATE=false', '-v', tmp + ':/work',
         ]
