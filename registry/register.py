@@ -36,7 +36,8 @@ def validate(spec):
     for field in ['client_id', 'owner', 'audience']:
         require(isinstance(spec[field], str) and NAME.fullmatch(spec[field]), 'Invalid ' + field)
     require(spec['type'] in ('web', 'desktop'), 'Unsupported client type')
-    require(spec['client_id'] not in RESERVED and not spec['client_id'].endswith('-realm'),
+    require(spec['client_id'] not in RESERVED and not spec['client_id'].endswith('-realm')
+            and not spec['client_id'].startswith(SERVICE + '-'),
             'Reserved client')
     require(spec['audience'].endswith('-api') and spec['audience'] != spec['client_id'],
             'Invalid API audience')
@@ -76,8 +77,8 @@ def audience(spec):
 
 
 class Service:
-    def __init__(self, secret):
-        data = urlencode(dict(client_id=SERVICE, client_secret=secret,
+    def __init__(self, secret, client=SERVICE):
+        data = urlencode(dict(client_id=client, client_secret=secret,
                               grant_type='client_credentials', scope='kc-admin-api')).encode()
         with local.open(Request(ISSUER + '/protocol/openid-connect/token', data=data),
                         timeout=10) as response:
@@ -90,6 +91,29 @@ class Service:
         with local.open(request, timeout=10) as response:
             raw = response.read()
             return json.loads(raw) if raw else None
+
+
+class BoundClient:
+    """Use a pre-approved internal UUID, without list or creation privileges."""
+    def __init__(self, service, name, uuid):
+        require(re.fullmatch(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', uuid),
+                'Expected the internal Keycloak client UUID')
+        self.service = service
+        self.name = name
+        self.path = '/clients/' + uuid
+
+    def __call__(self, path, method='GET', body=None):
+        if path == '/clients?' + urlencode(dict(clientId=self.name)) and method == 'GET':
+            client = self.service(self.path)
+            require(client['clientId'] == self.name, 'Client UUID and manifest do not match')
+            return [client]
+        readable = {self.path, self.path + '/roles', self.path + '/protocol-mappers/models',
+                    self.path + '/scope-mappings' + self.path}
+        writable = (path == self.path and method == 'PUT' and body
+                    and body['clientId'] == self.name)
+        require((method == 'GET' and path in readable) or writable,
+                'Bound client cannot create clients or change roles')
+        return self.service(path, method, body)
 
 
 def find_client(api, name):
@@ -146,6 +170,8 @@ def apply(api, spec, approval):
         return 0
     require(approval == digest, 'Plan changed or not approved. Preview again.')
     operations = {item[0] for item in changes}
+    if isinstance(api, BoundClient):
+        require(operations <= {'attribute', 'update'}, 'Role changes need separate approval')
     if 'create' in operations:
         api('/clients', 'POST', dict(desired(spec), protocolMappers=[audience(spec)],
                                     defaultClientScopes=['basic', 'profile', 'roles'],
@@ -173,13 +199,23 @@ def main():
     parser.add_argument('command', choices=['validate', 'plan', 'apply'])
     parser.add_argument('manifest', type=Path)
     parser.add_argument('--approve')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--target', help='Internal UUID of the client delegated to this service')
+    mode.add_argument('--isolated-bootstrap', action='store_true',
+                      help='Use the broader disposable test realm provisioning account')
     args = parser.parse_args()
     spec = validate(json.loads(args.manifest.read_text(encoding='utf-8'), object_pairs_hook=unique_fields))
     if args.command == 'validate':
         print('PASS', spec['client_id'])
         return
     require(os.getenv('REGISTRY_SECRET'), 'Set REGISTRY_SECRET in the current process')
-    api = Service(os.environ['REGISTRY_SECRET'])
+    require(args.target or args.isolated_bootstrap, 'Specify --target or --isolated-bootstrap')
+    if args.target:
+        client = spec['client_id']
+        api = BoundClient(Service(os.environ['REGISTRY_SECRET'], SERVICE + '-' + client),
+                          client, args.target)
+    else:
+        api = Service(os.environ['REGISTRY_SECRET'])
     if args.command == 'plan':
         changes, digest = preview(api, spec)
         print(json.dumps(dict(target=spec, changes=changes, approval=digest), indent=2))

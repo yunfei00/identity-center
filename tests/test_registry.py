@@ -2,7 +2,7 @@ import json
 import unittest
 from unittest.mock import Mock
 
-from registry.register import desired, preview, unique_fields, validate
+from registry.register import BoundClient, desired, preview, unique_fields, validate
 from tests.stack import ROOT
 
 
@@ -37,3 +37,22 @@ class RegistryTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'unmanaged'):
             preview(api, self.spec)
         self.assertEqual(api.call_count, 2)
+
+    def test_scoped_service_never_lists_the_realm(self):
+        uuid = '11111111-2222-3333-4444-555555555555'
+        api = Mock(return_value={'clientId': 'reports', 'id': uuid})
+        bound = BoundClient(api, 'reports', uuid)
+        self.assertEqual(bound('/clients?clientId=reports'), [api.return_value])
+        api.assert_called_once_with('/clients/' + uuid)
+        for path in ['/clients', '/clients/other', '/users', '/clients/' + uuid + '/roles']:
+            with self.assertRaises(ValueError):
+                bound(path, 'POST', {})
+        self.assertEqual(api.call_count, 1)
+
+    def test_scoped_service_rejects_wrong_target(self):
+        with self.assertRaises(ValueError):
+            BoundClient(Mock(), 'reports', '../other')
+        bound = BoundClient(Mock(return_value={'clientId': 'other'}), 'reports',
+                            '11111111-2222-3333-4444-555555555555')
+        with self.assertRaises(ValueError):
+            bound('/clients?clientId=reports')

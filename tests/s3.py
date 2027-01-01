@@ -4,7 +4,7 @@ import sys
 from urllib.error import HTTPError
 
 from check_ready import wait_ready
-from registry.register import SERVICE, Service, apply, preview
+from registry.register import SERVICE, BoundClient, Service, apply, preview
 from tests.stack import ROOT, Stack, require
 
 
@@ -27,6 +27,51 @@ def provision(admin):
     role = admin.api('/clients/' + management + '/roles/manage-clients')
     admin.api(path + '/scope-mappings/clients/' + management, 'POST', [role])
     return Service(admin.api(path + '/client-secret')['value'])
+
+
+def delegated_update(admin):
+    # The bootstrap account is not used by the maintenance worker.
+    admin.api('/clients/' + admin.client(SERVICE), 'DELETE')
+    admin.api('', 'PUT', {'adminPermissionsEnabled': True})
+    name = 'reports'
+    target = admin.client(name)
+    worker = SERVICE + '-' + name
+    admin.api('/clients', 'POST', {
+        'clientId': worker, 'protocol': 'openid-connect', 'publicClient': False,
+        'serviceAccountsEnabled': True, 'fullScopeAllowed': False,
+        'standardFlowEnabled': False, 'directAccessGrantsEnabled': False,
+        'implicitFlowEnabled': False, 'defaultClientScopes': ['basic', 'roles'],
+        'optionalClientScopes': ['kc-admin-api']})
+    path = '/clients/' + admin.client(worker)
+    principal = admin.api(path + '/service-account-user')['id']
+    authz = '/clients/' + admin.client('admin-permissions') + '/authz/resource-server'
+    admin.api(authz + '/policy/user', 'POST', {
+        'name': 'registry-operator', 'logic': 'POSITIVE', 'users': [principal]})
+    admin.api(authz + '/permission/scope', 'POST', {
+        'name': 'manage-one-application', 'resourceType': 'Clients',
+        'scopes': ['view', 'manage'], 'resources': [target], 'policies': ['registry-operator']})
+    print('PASS scoped policy provisioned without manage-clients', flush=True)
+    service = Service(admin.api(path + '/client-secret')['value'], worker)
+    for endpoint, method, body in [
+        ('/users?max=1', 'GET', None),
+        ('/clients/' + admin.client('records'), 'PUT', {'description': 'denied'}),
+        ('/clients', 'POST', {'clientId': 'must-not-create'}),
+    ]:
+        try:
+            service(endpoint, method, body)
+        except HTTPError as error:
+            require(error.code in (403, 404), f'Expected scoped denial, got HTTP {error.code}')
+        else:
+            raise AssertionError('Worker can modify out-of-scope resources')
+    print('PASS provider denied unrelated clients, creation and user access', flush=True)
+    bound = BoundClient(service, name, target)
+    spec = json.loads((ROOT / 'registry/reports.json').read_text(encoding='utf-8'))
+    spec.update(roles=['access', 'review'], owner='delegated-team')
+    changes, approval = preview(bound, spec)
+    require([c[0] for c in changes] == ['attribute'], 'Unexpected scoped changes')
+    require(apply(bound, spec, approval) == 1 and apply(bound, spec, approval) == 0,
+            'Scoped update did not converge')
+    print('PASS bound client update and repeat no-op', flush=True)
 
 
 def run():
@@ -74,6 +119,7 @@ def run():
             writes.clear()
             require(apply(api, changed, digest) == 0 and not writes, 'Repeated execution wrote changes')
             print('PASS approved update and zero repeat writes', name, flush=True)
+        delegated_update(stack.admin())
 
 
 if __name__ == '__main__':
