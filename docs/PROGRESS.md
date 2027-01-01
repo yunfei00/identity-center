@@ -110,4 +110,5 @@
 - PASS · `python -m unittest discover -s tests` 15 项、`python -m unittest examples.reports.test_example tests.license_check` 4 项、`node --test tests/policy.test.mjs` 17 项及 `node --check themes/summit/account/resources/js/navigation.js`。
 - PASS · 本机隔离预览调用 `tests.portal_check.account_roundtrip`。普通账号和管理账号在 1360 像素资料页刷新后、390 像素安全页均可返回各自首页。核对两个页面的桌面与移动渲染。
 - FAIL · 首次补充检查在 320 像素的英文设备页等待桌面列表标识超时。PASS · 核对原生小屏布局的实际标题、列表和返回动作后，确认设备页无横向溢出，并成功回到门户。
-- NOT_RUN · 未调整腾讯云或生产实例。主题依赖 Keycloak 26.8.4 的界面结构，升级时需重新验证。下一步检查分支隔离验收。
+- PASS · [开发分支隔离验收](https://github.com/yunfei00/identity-center/actions/runs/53217564639) 覆盖提交 `c093a32`，8 项均通过，包含账号页返回、门户权限、单点登录和令牌过期检查。
+- NOT_RUN · 未调整腾讯云或生产实例。主题依赖 Keycloak 26.8.4 的界面结构，下次升级时需复核返回入口和移动端布局。
