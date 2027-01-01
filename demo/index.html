@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Identity Center · 接入验证</title>
+<style>
+body{margin:0;background:#f4f6fa;color:#172541;font:16px/1.7 system-ui,sans-serif}
+main{width:min(90%,620px);margin:10vh auto}header{color:#475e87;font-size:14px;letter-spacing:.08em}
+section{padding:clamp(18px,5vw,40px);background:white;border:1px solid #dbe2eb;border-radius:18px;margin:18px auto}
+h1{margin:0;font-size:30px}p{color:#435470}button{border:none;border-radius:8px;padding:12px 17px;margin:4px 6px 4px 0;color:#21416a;background:#e8eef9;font:inherit;cursor:pointer}
+#auth{background:#1847a0;color:white}button:disabled{opacity:.48;cursor:default}
+output{display:block;margin-top:24px;border-left:3px solid #217b72;background:#f1f9f8;padding:12px}
+footer{color:#566581;font-size:14px}a{color:#1749a2}</style>
+<main><header>IDENTITY CENTER　/　应用接入验证</header><section><h1 id="name">正在连接</h1>
+<p>当前用户　<strong id="user">未登录</strong></p>
+<button disabled id="auth">统一登录</button><button disabled id="read">检查访问权限</button><button disabled id="manage">检查管理权限</button>
+<output id="result" aria-live="polite">正在读取登录配置…</output></section>
+<footer>用同一浏览器打开 <a href="http://127.0.0.1:8181/">工具目录</a> 和 <a href="http://127.0.0.1:8182/">测试记录</a>，比较同一账号的授权结果。检查操作只读。</footer>
+</main><script type="module" src="/app.js"></script></html>

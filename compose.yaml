@@ -1,0 +1,56 @@
+name: identity-center-local
+services:
+  db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_DB: identity
+      POSTGRES_USER: identity
+      POSTGRES_PASSWORD: ${DB_PASS:?Run init.py first}
+    volumes:
+      - identity-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U identity -d identity"]
+      interval: 4s
+      timeout: 4s
+      retries: 25
+  identity:
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/identity
+      KC_DB_USERNAME: identity
+      KC_DB_PASSWORD: ${DB_PASS:?Run init.py first}
+      KC_BOOTSTRAP_ADMIN_USERNAME: bootstrap-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${ADMIN_PASS:?Run init.py first}
+      KC_HOSTNAME: http://127.0.0.1:8180
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:8180:8080"]
+    volumes:
+      - ./bootstrap:/opt/keycloak/data/import:ro
+  catalog:
+    profiles: [demo]
+    build: ./demo
+    environment:
+      APP_ID: catalog
+      APP_NAME: 工具目录
+    ports: ["127.0.0.1:8181:3000"]
+    depends_on: [identity]
+    healthcheck: &demo-health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/config').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+  records:
+    profiles: [demo]
+    build: ./demo
+    environment:
+      APP_ID: records
+      APP_NAME: 测试记录
+    ports: ["127.0.0.1:8182:3000"]
+    depends_on: [identity]
+    healthcheck: *demo-health
+volumes:
+  identity-data:
