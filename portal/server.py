@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
-from . import security
+from . import licenses, security
 from .config import APPS, CLIENT, DATA, ISSUER, MANAGEMENT, ROOT, SITE
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -238,6 +238,47 @@ def set_access(uid: UUID, key: str, role: Literal['access', 'manager'], body: Ch
         actor.api(path + '/role-mappings/clients/' + cid, 'POST' if body.enabled else 'DELETE',
                   json=[definition])
     return {'ok': True}
+
+
+@app.get('/api/users/{uid}/licenses')
+def issued(uid: UUID, actor: Actor):
+    with database() as db:
+        return licenses.listing(db, uid)
+
+
+@app.post('/api/users/{uid}/licenses')
+def issue(uid: UUID, body: licenses.Terms, actor: Actor):
+    with audit(actor, 'license.issue', uid):
+        target(actor, uid)
+        with database() as db:
+            return licenses.issue(db, uid, body)
+
+
+class Renewal(Input):
+    expires: int = Field(strict=True, gt=0)
+
+
+@app.post('/api/users/{uid}/licenses/{ref}/{action}')
+def modify(uid: UUID, ref: UUID, action: Literal['renew', 'revoke'], body: Renewal, actor: Actor):
+    with audit(actor, 'license.' + action, ref):
+        target(actor, uid)
+        with database() as db:
+            return licenses.update(db, uid, ref, action, body.expires)
+
+
+@app.get('/api/me/licenses')
+def personal_licenses(request: Request):
+    actor, _ = security.current(request)
+    with database() as db:
+        return licenses.listing(db, actor.sub)
+
+
+@app.post('/api/me/licenses/{ref}/devices/{installation}/{action}')
+def personal_device(ref: UUID, installation: UUID, action: Literal['bind', 'remove', 'check'],
+                    request: Request):
+    actor, info = security.current(request)
+    with audit(actor, 'device.' + action, ref), database() as db:
+        return licenses.device(db, actor.sub, ref, installation, action, info.get('apps', {}))
 
 
 @app.get('/')

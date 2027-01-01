@@ -59,7 +59,8 @@ def run():
         Thread(target=server.serve_forever, daemon=True).start()
         browser = playwright.chromium.launch(channel='msedge')
         try:
-            page = browser.new_page(locale='zh-Hans')
+            context = browser.new_context(locale='zh-Hans')
+            page = context.new_page()
             page.goto(SITE)
             page.get_by_role('button', name='登录', exact=True).wait_for()
             require(page.locator('#kc-header-wrapper').inner_text().strip() == 'Identity Center',
@@ -73,11 +74,13 @@ def run():
             page.locator('#password').fill(secret)
             page.locator('#kc-login').click()
             page.get_by_text('报表访问已授权', exact=False).wait_for()
-            account = page.context.new_page()
+            account = context.new_page()
             account.goto(ISSUER + '/account/')
             account.locator('main input').first.wait_for()
-            require(account.locator('img[src$="/brand.svg"]').first.evaluate(
-                'img => img.complete && img.naturalWidth > 0'), 'Account brand missing')
+            account.wait_for_function("""() => {
+              const brand = document.querySelector('img[src$="/brand.svg"]')
+              return brand && brand.complete && brand.naturalWidth > 0
+            }""")
             account.close()
             print('PASS branded account center via SSO', flush=True)
             print('PASS independent Python OIDC web client and API grant', flush=True)

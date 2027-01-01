@@ -7,6 +7,7 @@ import {
   Menu, PanelLeftClose, Link2, Fingerprint, SlidersHorizontal, KeyRound, Check
 } from '@lucide/vue'
 import mark from '../../themes/summit/login/resources/mark.svg'
+import Licenses from './Licenses.vue'
 import { call, failure } from './api'
 import type { Person, Application, Department, Profile, RecordItem, Mapping } from './api'
 
@@ -39,6 +40,8 @@ const fields = { username:'', firstName:'', lastName:'', email:'' }
 const person = ref({...fields})
 const roles = [{id:'access', title:'访问'}, {id:'manager', title:'管理'}]
 const auditNames:Record<string,string> = {
+  'license.issue':'签发许可','license.revoke':'撤销许可','license.renew':'订阅续期',
+  'device.bind':'绑定设备','device.remove':'解绑设备','device.check':'验证许可',
   'user.enable':'启用用户','user.disable':'停用用户','user.logout':'注销会话',
   'user.create':'创建账号','department.create':'创建部门','department.join':'加入部门',
   'department.leave':'移出部门'
@@ -210,6 +213,8 @@ onMounted(refresh)
             </a>
             <p v-if="!me.apps.length">尚未分配应用，请联系管理员。</p>
           </div>
+          <h2>软件许可</h2>
+          <Licenses :apps="me.apps" class="box panel"/>
           <h2>账号信息</h2>
           <section class="box panel">
             <p>用户名　{{ me.username }}</p><p>邮箱　　{{ me.email || '尚未填写' }}</p>
@@ -244,6 +249,7 @@ onMounted(refresh)
               <template v-else>
                 <button @click="configure(p)"><SlidersHorizontal/>权限</button>
                 <template v-if="page==='users'">
+                  <button @click="selected=p; dialog='licence'">软件授权</button>
                   <button @click="userAction(p)" :class="{danger:p.enabled}">{{p.enabled?'停用':'启用'}}</button>
                   <button v-if="p.enabled" @click="userAction(p,true)">注销会话</button>
                 </template>
@@ -299,8 +305,9 @@ onMounted(refresh)
   </div>
   <ElDialog :model-value="!!dialog" width="530px" align-center destroy-on-close
     :close-on-click-modal="false" @close="dialog=''"
-    :title="dialog==='group'?'新建部门':dialog==='create'?'添加用户':'权限设置 · '+selected?.username">
-    <template v-if="dialog==='access'">
+    :title="dialog==='group'?'新建部门':dialog==='create'?'添加用户':(dialog==='licence'?'软件授权':'权限设置')+' · '+selected?.username">
+    <Licenses v-if="dialog==='licence' && selected" :key="selected.id" :apps="applications" :user-id="selected.id"/>
+    <template v-else-if="dialog==='access'">
       <h3 class="flex items-center gap-2"><KeyRound/>直接授予的应用权限</h3>
       <p class="muted">管理角色同时允许访问。继承的权限需由身份管理员调整。</p>
       <div class="row" v-for="a in applications" :key="a.id">

@@ -2,6 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Thread
+from uuid import uuid4
 import os
 import secrets
 import sys
@@ -29,6 +30,36 @@ def authenticate(browser, credentials):
     info = response.json()
     require('access_token' not in info and 'refresh_token' not in info, 'Credential exposure')
     return page, info
+
+
+def check_licences(personal, manager, user, headers, csrf):
+    owner = {'Origin': SITE, 'X-IC-CSRF': csrf}
+    terms = {'application': 'catalog', 'days': 30, 'seats': 1, 'plan': 'subscription'}
+    path = user + '/licenses'
+    require(personal.post(path, headers=owner, data=terms).status == 403, 'Self issuance')
+    ref = manager.post(path, headers=headers, data=terms).json()['id']
+    require(manager.post(path, headers=headers, data=terms).status == 409, 'Duplicate licence')
+    active = SITE + '/api/me/licenses'
+    row, = personal.get(active).json()
+    require(row['id'] == ref and not row['expired'], 'Owner licence listing')
+    first, second = [active + '/' + ref + '/devices/' + str(uuid4()) for _ in range(2)]
+    require(manager.post(first + '/bind', headers=headers).status == 404, 'Cross-owner access')
+    for _ in range(2):
+        require(personal.post(first + '/bind', headers=owner).ok, 'Device binding')
+    require(personal.post(first + '/check', headers=owner).ok, 'Active check')
+    require(personal.post(second + '/bind', headers=owner).status == 409, 'Seat limit')
+    require(personal.post(first + '/remove', headers=owner).ok, 'Remove device')
+    require(personal.post(second + '/bind', headers=owner).ok, 'New device')
+    renew = path + '/' + ref + '/renew'
+    body = {'expires': row['expires']}
+    require(manager.post(renew, headers=headers, data=body).ok, 'Renewal failed')
+    require(manager.post(renew, headers=headers, data=body).status == 409, 'Repeat renewal')
+    current, = personal.get(active).json()
+    require(current['expires'] == row['expires'] + 30*86400, 'Renewal interval')
+    require(manager.post(path + '/' + ref + '/revoke', headers=headers,
+                         data={'expires': current['expires']}).ok, 'Revocation')
+    require(personal.post(second + '/check', headers=owner).status == 404, 'Revoked licence')
+    print('PASS online licensing, owner boundary, device quota, renewal and revocation')
 
 
 def exercise(admin, channel):
@@ -88,6 +119,7 @@ def exercise(admin, channel):
                 require(len(page.request.get(SITE + '/api/me').json()['apps']) == 2,
                         'Application grant not reflected by UserInfo')
                 print('PASS portal UI, CSRF, role assignment and live role mapping', flush=True)
+                check_licences(page.request, http, user, headers, account['csrf'])
 
                 group = SITE + '/api/departments'
                 name = 'team-' + token

@@ -83,3 +83,12 @@
 - PASS · `npm --prefix portal run build`、`npm --prefix portal audit --audit-level=high`、`python -m pip check` 和 15 项 Python 测试。Vue 构建通过，npm 检查无已知匹配。
 - PASS · 本机隔离域使用 Edge 调用 `tests.portal_check.exercise`。检查普通业务管理员越权拒绝、CSRF 拒绝、管理人员自修改拒绝、权限分配、实时权限读取、部门加入退出、停用并注销、恢复、审计及撤销操作员权限。检查 1440 和 390 像素布局。
 - NOT_RUN · 生产环境、跨节点会话和真实业务接入。本机没有 Docker，完整隔离卷及其他版本回归交给分支工作流。下一步评估在线软件许可和设备名额。
+
+## 2027-01-02 · 3.0 在线授权试验和 Windows 回归
+
+基线 `3ae3349`。加入在线许可、手动订阅续期、按浏览器安装 ID 绑定和解绑、容量限制、撤销与审计。独立许可表仅通过签发者、主体和应用引用用户。
+
+- FAIL · [首次 Windows 回归](https://github.com/yunfei00/identity-center/actions/runs/53183413857/job/164692089048) 在新的第二个标签页检查中退出。Edge 本地复现单页快捷方式无法继续创建同一上下文中的标签页。
+- PASS · 显式创建浏览器上下文并等待品牌图加载后，本机 Edge 复验第二页单点登录。首次 [Chrome 门户作业](https://github.com/yunfei00/identity-center/actions/runs/53183413857/job/164692089156) 通过。
+- PASS · `npm --prefix portal run build`、`python -m unittest tests.license_check` 和本机独立测试域 `tests.portal_check.exercise`。覆盖四个请求争一份名额、到期边界、角色撤回、跨账号拒绝、绑定幂等、换绑、续期防重复和许可撤销。
+- NOT_RUN · 硬件识别、离线校验、真实支付、正式部署。当前只提供门户内在线试用，不改写演示客户端的业务逻辑。下一步检查完整分支 CI。
