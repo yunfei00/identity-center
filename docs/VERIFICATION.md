@@ -1,13 +1,13 @@
 # 0.1.0-dev 验证记录
 
-当前环境具备 Python 3.12 与 Node.js 24，未安装 Docker。仅验证本地源码、策略和静态配置。
+2027-01-01。Windows 本机使用 Python 3.13.5 与 Node.js 24.14.0。Linux 容器测试运行于 GitHub Actions，详见 [开发记录](PROGRESS.md)。
 
 | 状态 | 验证项 | 结果 |
 |---|---|---|
-| PASS | python -m unittest discover -s tests -v | 5 项，覆盖引导凭据不覆盖、无预置普通用户、客户端配置、回调来源与受众声明 |
+| PASS | python -m unittest discover -s tests -v | 10 项，覆盖引导凭据不覆盖、无预置普通用户、客户端配置、来源、受众、OIDC 发现、测试资源隔离 |
 | PASS | node --test tests/policy.test.mjs | 10 项，使用模拟且假定已完成签名验证的声明测试策略函数，含跨应用角色隔离 |
 | PASS | Node 语法与 YAML 基础结构 | 解析通过，所有发布端口绑定本机回环地址 |
-| NOT_RUN | 容器运行、npm 安装与打包、身份域导入、PostgreSQL 持久化 | 需 Docker 环境与依赖下载 |
+| PASS | npm ci、打包、容器启动、身份域导入、PostgreSQL 持久化 | [S0 容器验收](https://github.com/yunfei00/identity-center/actions/runs/53146873638) 检查了重建前后的身份域设置、签名密钥标识、用户和授权 |
 | NOT_RUN | 真实 OIDC 登录、访问令牌验签、会话撤销、角色映射、跨应用 SSO | 需运行实际身份服务及浏览器 |
 | NOT_RUN | Windows 客户端、升级与回滚、容量和生产安全验收 | 后续任务 |
 
