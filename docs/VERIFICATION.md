@@ -8,7 +8,8 @@
 | PASS | node --test tests/policy.test.mjs | 10 项，使用模拟且假定已完成签名验证的声明测试策略函数，含跨应用角色隔离 |
 | PASS | Node 语法与 YAML 基础结构 | 解析通过，所有发布端口绑定本机回环地址 |
 | PASS | npm ci、打包、容器启动、身份域导入、PostgreSQL 持久化 | [S0 容器验收](https://github.com/yunfei00/identity-center/actions/runs/53146873638) 检查了重建前后的身份域设置、签名密钥标识、用户和授权 |
-| NOT_RUN | 真实 OIDC 登录、访问令牌验签、会话撤销、角色映射、跨应用 SSO | 需运行实际身份服务及浏览器 |
-| NOT_RUN | Windows 客户端、升级与回滚、容量和生产安全验收 | 后续任务 |
+| PASS | 真实 OIDC 登录、验签、会话撤销、角色映射、禁用与跨应用 SSO | [S1 浏览器验收](https://github.com/yunfei00/identity-center/actions/runs/53147332785/job/164578445796) 完整等待了 300 秒令牌寿命 |
+| PASS | Python 报表应用与 Windows 回环登录 | [S2 Windows Edge](https://github.com/yunfei00/identity-center/actions/runs/53147878163/job/164580153077) 验证授权码、角色隔离和 API 访问 |
+| NOT_RUN | 本机默认浏览器关联、升级与回滚、容量和生产安全验收 | 后续任务 |
 
 首次联调遵循 README.md。若发现角色映射、受众、签发地址或协议库版本不符，应修复配置并补回归测试。通过单元测试不代表通过集成验收。

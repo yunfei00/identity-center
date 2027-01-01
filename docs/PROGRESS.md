@@ -10,3 +10,19 @@
 - BLOCKED · 本机缺少 Docker CLI，未创建本地服务和开发数据卷。容器验收使用 GitHub 托管的 Linux 环境。
 - PASS · [GitHub Actions 53146873638](https://github.com/yunfei00/identity-center/actions/runs/53146873638) 在 Ubuntu 24.04 运行 `python3 -m tests.s0`。独立启动、OIDC 发现、签名公钥、引导管理员令牌刷新均成功。只保留数据库卷重建后，身份域标记、用户、客户端角色映射及签名密钥标识均保持。两示例构建、匿名请求拒绝、测试卷清理均通过。
 - 剩余风险为现有开发实例与其他架构平台未验收。下一项为 S1 浏览器会话与授权测试，S2 的依赖也已满足。
+
+## 2027-01-01 · S1 浏览器与实际令牌
+
+基线 `dd1e3c5`，实现 `571a3c4`。加入独立 Chrome 会话、真实授权码交换、受众负例、角色切换和到期前后请求。保留原始 300 秒有效期及 API 校验规则。
+
+- PASS · [GitHub Actions 53147332785](https://github.com/yunfei00/identity-center/actions/runs/53147332785/job/164578445796) 运行 `python -m tests.s1`。一次输入凭据，两客户端获得相同的主体和会话。两个应用分别验证 manager 的 200/200、access 的 200/403、无授权的 403/403。跨应用、ID Token 和正确 azp 但错误受众的实际签名令牌均被拒绝。
+- PASS · 本次抽样中撤权后 0.10 秒内刷新验证了新权限，撤销会话和禁用账号后分别在 0.06 秒、0.01 秒内观测到刷新被拒。旧访问令牌在到期前约 2 秒仍获准，到期后约 1 秒两端均返回 401。这些是单次观测，不能用作时延保证。
+- 残留风险为离线验签的旧访问令牌可继续使用至过期。生产高影响操作仍需在线会话和最新授权复核。S3 与 S4 的前置验收已通过。
+
+## 2027-01-01 · S2 第三方应用与 Windows
+
+基线 `571a3c4`，实现 `bf21732`。在 examples/reports 新增独立的 Authlib 网页和桌面客户端、只读 API 与登记文件生成器。未改动身份中心、域引导文件和两个原有客户端。
+
+- PASS · 本机虚拟环境 `python -m pip check` 和 `python -m unittest examples.reports.test_example -v`，2 项覆盖 PKCE、回调绑定和角色隔离。
+- PASS · [Windows 2025 托管机](https://github.com/yunfei00/identity-center/actions/runs/53147878163/job/164580153077) 使用官方 Keycloak 26.8.4 压缩包、临时开发数据库与已安装的 Edge 执行 `python -m tests.s2`。通过管理 API 登记两个客户端，同一合成用户的网页访问获准，桌面回调后 API 先返回 403，单独授权后返回 200。撤销网页权限后网页返回 403。
+- NOT_RUN · 自动化将地址交给 Edge，未检验用户电脑的默认浏览器关联。示例没有持久保存刷新凭据。后续需在目标 Windows 版本验收默认浏览器启动和企业浏览器策略。

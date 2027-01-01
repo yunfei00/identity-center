@@ -1,6 +1,6 @@
 # Identity Center · 统一用户管理中心
 
-此仓库为 0.1.0-dev 本机开发原型。身份中心提供 Keycloak 原生管理台、用户自助中心、独立 PostgreSQL 库及 work 身份域。两个演示站点使用不同的 OIDC 客户端和独立 API 受众。关闭示例后仍可管理用户。中文定制管理门户和原生 Windows 示例列入后续计划。
+此仓库为 0.1.0-dev 本机开发原型。身份中心提供 Keycloak 原生管理台、用户自助中心、独立 PostgreSQL 库及 work 身份域。两个演示站点使用不同的 OIDC 客户端和独立 API 受众。关闭示例后仍可管理用户。第三个应用见 [Python 报表与 Windows 系统浏览器示例](examples/reports/README.md)。
 
 ## 在本机启动
 
@@ -33,6 +33,8 @@ python -m tests.s0
 ```
 
 S0 使用随机 Compose 项目、临时凭据、合成用户及独立数据库卷，无需运行 init.py。脚本先在没有示例应用的情况下检查发现文档、签名公钥和引导管理员令牌刷新，再写入身份域标记和用户授权。重建两个容器后检查持久化结果，最后构建示例并验证匿名访问被拒绝。结束时移除本次测试资源。GitHub Actions 中的 Identity acceptance 使用相同入口。
+
+S1 需要 Chrome、Python 虚拟环境和 Docker。用虚拟环境中的 Python 执行 `python -m pip install -r tests/browser-requirements.txt` 和 `python -m tests.s1`。脚本使用浏览器授权码和实际签名令牌，完整等待 300 秒有效期。S2 使用 Windows 托管机、临时身份域和系统安装的 Edge，详见示例说明。
 
 ## 开发边界
 

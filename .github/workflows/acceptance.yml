@@ -55,6 +55,8 @@ jobs:
           python-version: '3.13'
       - name: Install example and test drivers
         run: python -m pip install -r examples/reports/requirements.txt -r tests/browser-requirements.txt
+      - name: Test browser binding and role isolation
+        run: python -m unittest examples.reports.test_example -v
       - name: Start disposable Keycloak and test Edge loopback login
         shell: pwsh
         run: |
