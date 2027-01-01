@@ -75,3 +75,11 @@
 - PASS · `python -m unittest discover -s tests` 15 项、`python -m unittest examples.reports.test_example` 2 项、`node --test tests/policy.test.mjs` 17 项。
 - PASS · 本地 Keycloak 26.8.4 ZIP、便携 JRE 21、独立 H2 库和 Edge Playwright 验证中英文登录标题、390 和 1360 像素布局、合成账号登录和个人中心品牌资源。
 - NOT_RUN · 生产部署和存量域变更。上游界面升级须复测样式。下一步开发独立管理门户和受限管理接口。
+
+## 2027-01-02 · 2.0 中文门户开发
+
+基线 `30265c9`。增加独立门户、受限管理 API、服务端会话、用户状态、应用角色分配、部门、操作审计。身份数据继续由 Keycloak 保存。登记和回环限制见 [门户文档](../portal/README.md)。
+
+- PASS · `npm --prefix portal run build`、`npm --prefix portal audit --audit-level=high`、`python -m pip check` 和 15 项 Python 测试。Vue 构建通过，npm 检查无已知匹配。
+- PASS · 本机隔离域使用 Edge 调用 `tests.portal_check.exercise`。检查普通业务管理员越权拒绝、CSRF 拒绝、管理人员自修改拒绝、权限分配、实时权限读取、部门加入退出、停用并注销、恢复、审计及撤销操作员权限。检查 1440 和 390 像素布局。
+- NOT_RUN · 生产环境、跨节点会话和真实业务接入。本机没有 Docker，完整隔离卷及其他版本回归交给分支工作流。下一步评估在线软件许可和设备名额。

@@ -1,0 +1,22 @@
+{
+  "name": "identity-center-portal",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "vue-tsc --noEmit",
+    "build": "npm run check && vite build"
+  },
+  "dependencies": {
+    "@lucide/vue": "1.98.0",
+    "element-plus": "2.14.10",
+    "vue": "3.5.49"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@vitejs/plugin-vue": "6.1.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "vite": "8.4.6",
+    "vue-tsc": "3.4.5"
+  }
+}

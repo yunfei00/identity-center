@@ -15,7 +15,7 @@ SERVICE = 'client-registry'
 ADMIN = BASE + '/admin/realms/work'
 MARKER = 'identity-center.registry'
 RESERVED = {'account', 'account-console', 'admin-cli', 'broker', 'realm-management',
-            'security-admin-console', SERVICE, 'master-realm'}
+            'security-admin-console', 'identity-portal', SERVICE, 'master-realm'}
 NAME = re.compile(r'[a-z][a-z0-9-]{0,62}')
 
 

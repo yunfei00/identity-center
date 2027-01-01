@@ -11,6 +11,26 @@ permissions:
   contents: read
 
 jobs:
+  portal:
+    name: Portal, scoped administration and browser isolation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+      - name: Build portal and check dependencies
+        run: |
+          npm --prefix portal ci --ignore-scripts --no-fund
+          npm --prefix portal audit --audit-level=high
+          npm --prefix portal run build
+          python -m pip install -r portal/requirements.txt -r tests/browser-requirements.txt
+          python -m pip check
+      - run: python -m tests.portal_check
+
   dependencies:
     name: Pinned image inventory and dependency audit
     runs-on: ubuntu-24.04
