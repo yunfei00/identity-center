@@ -43,3 +43,14 @@
 
 - PASS · [原生管理台评估](ADMIN.md) 决定继续使用 Keycloak，不增加自建身份表或管理后端。按 26.8.4 版本资源将新 work 域的简体中文标识调整为 zh-Hans。[Windows Edge 测试](https://github.com/yunfei00/identity-center/actions/runs/53148641980/job/164582554587) 运行 `python -m tests.s2` 确认原生中文登录按钮和后续授权。
 - NOT_RUN · 未执行全部管理台翻译覆盖、跨部门委派和审批流程测试。未收到具体委派范围，不给业务管理员分配身份域权限。若确认委派对象与操作范围，再以合成管理员验收。
+
+## 2027-01-01 · S5 发布前演练
+
+基线 `8998d8f`，实现 `c124f0d`、`c6042f0`。新增 HTTPS Compose 与 Nginx 模板、部署检查表及 PostgreSQL 备份、升级、旧客户端、管理员动态口令与回退演练。使用临时证书、合成账号与独立数据库卷，不上传备份和凭据。
+
+- PASS · 本机复核 `python -m unittest discover -s tests -v` 13 项，`python -m unittest examples.reports.test_example -v` 2 项，`node --test tests/policy.test.mjs` 10 项。`python -m pip check` 和 `npm --prefix demo run build` 通过，`npm --prefix demo audit --json` 本次报告 0 项。
+- FAIL · [首次配置测试](https://github.com/yunfei00/identity-center/actions/runs/53149433750/job/164585025207) 的 Nginx 无法在隔离容器绑定示例地址。改为在临时副本使用两个回环监听地址。
+- PASS · [模板验收](https://github.com/yunfei00/identity-center/actions/runs/53149544111/job/164585376068) 经 `docker compose -f deploy/compose.https.yaml config --quiet` 和容器内 `nginx -t` 检查。
+- PASS · 同一任务执行 `python -m tests.s5`。停止 26.8.3 后用 pg_dump 导出，pg_restore 在新卷恢复并用 26.8.4 启动。签名密钥标识、用户与授权保留。检出 `2a0792e` 的 catalog 客户端，Chrome 登录和两项 API 授权通过。管理事件无请求正文，合成只读管理员完成 TOTP 注册并在新会话中使用密码和动态口令。原卷重新配合 26.8.3 通过回退检查，两个临时卷均已移除。
+- NOT_RUN · 目标环境的端到端 HTTPS、外部数据库角色、完整日志脱敏、正式管理员 MFA 策略及恢复预案、容量和旧客户端全量矩阵未验收。未执行真实迁移、生产部署、打标签或对外发布。
+- BLOCKED · 正式候选版本需要目标环境验证和发布流程。继续保留 0.1.0-dev。下一步由发布流程核对[待解决风险](../deploy/README.md)，并在隔离预发布环境复测。

@@ -13,6 +13,7 @@
 | PASS | Python 报表应用与 Windows 回环登录 | [S2 Windows Edge](https://github.com/yunfei00/identity-center/actions/runs/53147878163/job/164580153077) 验证授权码、角色隔离和 API 访问 |
 | PASS | 登记与幂等迁移 | [S3 受限服务](https://github.com/yunfei00/identity-center/actions/runs/53148946881/job/164583498157) 已验证去重、变更摘要及用户查询拒绝 |
 | PASS | 简体中文与管理台评估 | [Edge 验收](https://github.com/yunfei00/identity-center/actions/runs/53148641980/job/164582554587) 确认登录按钮中文，[评估记录](ADMIN.md) 说明原生管理台适用范围 |
-| NOT_RUN | 本机默认浏览器关联、升级与回滚、容量和生产安全验收 | 后续任务 |
+| PASS | 配置、备份恢复、补丁升级、旧客户端与回退 | [S5 隔离演练](https://github.com/yunfei00/identity-center/actions/runs/53149544111/job/164585376068) 从 26.8.3 升至 26.8.4 并切回。合成只读管理员 MFA 及审计正文检查通过 |
+| NOT_RUN | 本机默认浏览器关联、容量与目标环境生产安全验收 | 见[部署检查表](../deploy/README.md) |
 
 首次联调遵循 README.md。若发现角色映射、受众、签发地址或协议库版本不符，应修复配置并补回归测试。通过单元测试不代表通过集成验收。

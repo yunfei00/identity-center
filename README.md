@@ -2,6 +2,14 @@
 
 此仓库为 0.1.0-dev 本机开发原型。身份中心提供 Keycloak 原生管理台、用户自助中心、独立 PostgreSQL 库及 work 身份域。两个演示站点使用不同的 OIDC 客户端和独立 API 受众。关闭示例后仍可管理用户。第三个应用见 [Python 报表与 Windows 系统浏览器示例](examples/reports/README.md)。
 
+| 使用场景 | 入口 |
+|---|---|
+| 为新应用登记客户端、回调和角色 | [应用登记与预览](registry/README.md) |
+| 复用登录并在后端校验令牌 | [接入契约](docs/DESIGN.md) 与 [Python 示例](examples/reports/README.md) |
+| 开通或停用账号、分配应用权限 | [原生管理台与简体中文配置](docs/ADMIN.md) |
+| 查阅验收结果和已知限制 | [验证记录](docs/VERIFICATION.md) 与 [开发进度](docs/PROGRESS.md) |
+| 评估 HTTPS、升级和回退方案 | [部署模板与发布检查](deploy/README.md) |
+
 ## 在本机启动
 
 需要 Python 3.10+、Docker Compose v2 和 Linux 容器环境。第一次需拉取镜像，演示站点构建还需访问 npm。将压缩包解压，在含 compose.yaml 的目录中执行。Windows 如果 Python 命令为 py，可用 py -3 替换 python。
@@ -36,7 +44,7 @@ S0 使用随机 Compose 项目、临时凭据、合成用户及独立数据库�
 
 S1 需要 Chrome、Python 虚拟环境和 Docker。用虚拟环境中的 Python 执行 `python -m pip install -r tests/browser-requirements.txt` 和 `python -m tests.s1`。脚本使用浏览器授权码和实际签名令牌，完整等待 300 秒有效期。S2 使用 Windows 托管机、临时身份域和系统安装的 Edge，详见示例说明。
 
-已有测试域可使用[应用登记工具](registry/README.md)预览并执行客户端配置变更。新登记的客户端与员工授权分别管理。
+S3 使用 `python -m tests.s3` 验证登记服务的权限、只读预览和重复执行。登记客户端和授予用户访问权限分别进行。S5 在托管环境检出旧客户端基线并演练恢复和升级，步骤见[自动化工作流](.github/workflows/acceptance.yml)。
 
 ## 开发边界
 
