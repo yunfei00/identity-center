@@ -26,4 +26,4 @@ python -m venv .venv
 2. 在第二个终端运行 `.\.venv\Scripts\python.exe -m examples.reports.desktop`。程序会打开系统浏览器并等待本机回调，限时 120 秒。登录成功后，桌面端首次请求应返回 403。
 3. 分配桌面客户端的 access，重新运行桌面程序，应获授权。撤掉网页客户端角色，重新打开网页入口，网页请求应返回 403。
 
-示例用 Authlib 执行授权码与 S256 PKCE 流程，校验 state、nonce 与 ID Token。API 只接受通过签名、签发者、受众、时间、令牌类型和来源客户端校验的访问令牌。身份引用为 `(iss, sub)`。令牌仅用于一次检查，不落盘。网页端只保存短时登录事务，单进程回环 HTTP 服务不能用于生产。Windows 自动验收通过 Playwright 把授权地址交给系统安装的 Edge，默认浏览器的文件关联需要在目标桌面环境另验。
+示例用 Authlib 执行授权码与 S256 PKCE 流程，校验 state、nonce 与 ID Token。API 只接受通过签名、签发者、受众、时间、令牌类型和来源客户端校验的访问令牌。身份引用为 `(iss, sub)`。令牌仅用于一次检查，不落盘。网页端只保存短时登录事务，单进程回环 HTTP 服务不能用于生产。Windows 自动验收通过 Playwright 把授权地址交给系统安装的 Edge。另可用 `python -m tests.windows_browser` 检查本机默认浏览器与 8184 回环通信，该探测不发起登录。

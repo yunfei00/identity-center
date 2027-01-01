@@ -1,6 +1,8 @@
 # Identity Center · 统一用户管理中心
 
-此仓库为 0.1.0-dev 本机开发原型。身份中心提供 Keycloak 原生管理台、用户自助中心、独立 PostgreSQL 库及 work 身份域。两个演示站点使用不同的 OIDC 客户端和独立 API 受众。关闭示例后仍可管理用户。第三个应用见 [Python 报表与 Windows 系统浏览器示例](examples/reports/README.md)。
+**1.0.0 · 接入契约 v1**　身份中心提供 Keycloak 原生管理台、用户自助中心、独立 PostgreSQL 库和 work 身份域。两个验收站点各自使用独立的 OIDC 客户端和 API 受众。关闭所有示例后仍可管理用户。版本范围与历史实例升级步骤见[发行说明](CHANGELOG.md)。
+
+**部署前请阅读[依赖风险清单](docs/DEPENDENCIES.md)。** 本次固定镜像的扫描含严重和高危匹配。公开发行内容为源码、示例及部署模板，生产上线仍需单独验收。
 
 | 使用场景 | 入口 |
 |---|---|
@@ -28,6 +30,7 @@ docker compose --profile demo up -d --build
 - 在用户的 Role mapping 中分配客户端角色 catalog 的 manager 和 records 的 access。区域中两个应用都定义同名角色。一定要按客户端区分。
 - 个人账号中心 <http://127.0.0.1:8180/realms/work/account/>。分别打开 [工具目录](http://127.0.0.1:8181/) 和 [测试记录](http://127.0.0.1:8182/)，在同一浏览器点击统一登录，使用刚才的 work 用户。地址统一用 127.0.0.1。
 - 预期工具目录两项检查均返回 200。测试记录允许访问，管理返回 403。移除 records 的 access 并退出再登录，两项均应返回 403。两个站点仅演示授权，不读取业务数据。已有访问令牌可能保留旧角色至过期。
+- 新版示例的 `/read` 使用本地验签，已签发的令牌最长有效 300 秒。`/manage` 每次都用同一访问令牌向身份中心复核会话、主体及当前客户端的 manager 角色。撤权、停用、注销或无法确认时拒绝访问。已有 work 域须先[配置 live-roles 映射器](CHANGELOG.md)。
 - 停止并保留数据库可执行 `docker compose --profile demo down`。请保留 .env 与数据卷。init.py 不覆盖已有口令。数据库存在时修改 .env 不会重置库内密码。
 
 ## 隔离验收
@@ -46,6 +49,6 @@ S1 需要 Chrome、Python 虚拟环境和 Docker。用虚拟环境中的 Python 
 
 S3 使用 `python -m tests.s3` 验证登记服务的权限、只读预览和重复执行。登记客户端和授予用户访问权限分别进行。S5 在托管环境检出旧客户端基线并演练恢复和升级，步骤见[自动化工作流](.github/workflows/acceptance.yml)。
 
-## 开发边界
+## 上线边界
 
-compose.yaml 只供回环地址调试，使用 start-dev、HTTP 及本地开发凭据。不得作为生产部署或对局域网开放。引导文件只用于首次创建 work 域，已有域不会通过重启自动更新。升级计划、生产要求和接入说明见 docs/DESIGN.md。运行记录见 docs/VERIFICATION.md，后续 Agent 工作见 AGENTS.md。
+根目录 compose.yaml 只供回环地址调试，使用 start-dev、HTTP 及本地开发凭据。不得用于生产或向局域网开放。生产部署采用独立[HTTPS 模板与发布流程](deploy/README.md)，需要自备域名、受信证书、管理网络和外部 PostgreSQL。GitHub 发布源码不会执行部署或迁移真实数据。
