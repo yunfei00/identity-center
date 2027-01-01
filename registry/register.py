@@ -78,7 +78,7 @@ def audience(spec):
 class Service:
     def __init__(self, secret):
         data = urlencode(dict(client_id=SERVICE, client_secret=secret,
-                              grant_type='client_credentials')).encode()
+                              grant_type='client_credentials', scope='kc-admin-api')).encode()
         with local.open(Request(ISSUER + '/protocol/openid-connect/token', data=data),
                         timeout=10) as response:
             self.token = json.load(response)['access_token']

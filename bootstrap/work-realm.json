@@ -5,10 +5,10 @@
   "bruteForceProtected": true,
   "internationalizationEnabled": true,
   "supportedLocales": [
-    "zh-CN",
+    "zh-Hans",
     "en"
   ],
-  "defaultLocale": "zh-CN",
+  "defaultLocale": "zh-Hans",
   "accessTokenLifespan": 300,
   "eventsEnabled": true,
   "eventsExpiration": 604800,

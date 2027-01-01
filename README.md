@@ -36,6 +36,8 @@ S0 使用随机 Compose 项目、临时凭据、合成用户及独立数据库�
 
 S1 需要 Chrome、Python 虚拟环境和 Docker。用虚拟环境中的 Python 执行 `python -m pip install -r tests/browser-requirements.txt` 和 `python -m tests.s1`。脚本使用浏览器授权码和实际签名令牌，完整等待 300 秒有效期。S2 使用 Windows 托管机、临时身份域和系统安装的 Edge，详见示例说明。
 
+已有测试域可使用[应用登记工具](registry/README.md)预览并执行客户端配置变更。新登记的客户端与员工授权分别管理。
+
 ## 开发边界
 
 compose.yaml 只供回环地址调试，使用 start-dev、HTTP 及本地开发凭据。不得作为生产部署或对局域网开放。引导文件只用于首次创建 work 域，已有域不会通过重启自动更新。升级计划、生产要求和接入说明见 docs/DESIGN.md。运行记录见 docs/VERIFICATION.md，后续 Agent 工作见 AGENTS.md。

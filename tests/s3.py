@@ -13,7 +13,8 @@ def provision(admin):
         'clientId': SERVICE, 'protocol': 'openid-connect', 'publicClient': False,
         'serviceAccountsEnabled': True, 'fullScopeAllowed': False,
         'standardFlowEnabled': False, 'directAccessGrantsEnabled': False,
-        'implicitFlowEnabled': False, 'defaultClientScopes': ['basic', 'roles']})
+        'implicitFlowEnabled': False, 'defaultClientScopes': ['basic', 'roles'],
+        'optionalClientScopes': ['kc-admin-api']})
     path = '/clients/' + admin.client(SERVICE)
     user = admin.api(path + '/service-account-user')['id']
     management = admin.client('realm-management')
@@ -32,7 +33,7 @@ def run():
             service('/users?max=1')
             raise AssertionError('Registry unexpectedly has user access')
         except HTTPError as error:
-            require(error.code == 403, 'Expected denied user access')
+            require(error.code == 403, f'Expected user access HTTP 403, received {error.code}')
         print('PASS client service forbidden from reading users', flush=True)
         writes = []
 

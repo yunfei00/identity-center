@@ -59,8 +59,10 @@ def run():
         Thread(target=server.serve_forever, daemon=True).start()
         browser = playwright.chromium.launch(channel='msedge')
         try:
-            page = browser.new_page()
+            page = browser.new_page(locale='zh-Hans')
             page.goto(SITE)
+            page.get_by_role('button', name='登录', exact=True).wait_for()
+            print('PASS native Simplified Chinese login', flush=True)
             page.locator('#username').fill(username)
             page.locator('#password').fill(secret)
             page.locator('#kc-login').click()
