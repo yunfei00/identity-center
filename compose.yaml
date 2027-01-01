@@ -30,6 +30,7 @@ services:
     ports: ["127.0.0.1:8180:8080"]
     volumes:
       - ./bootstrap:/opt/keycloak/data/import:ro
+      - ./themes/summit:/opt/keycloak/themes/summit:ro
   catalog:
     profiles: [demo]
     build: ./demo

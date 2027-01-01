@@ -1,5 +1,11 @@
 # 简体中文委派管理台评估
 
+## 1.5 开发版外观
+
+根目录 Compose 将 `themes/summit` 只读挂载到 Keycloak。新建 work 自动选用 Summit，登录页继承 keycloak.v2，个人中心继承 keycloak.v3。保留原生表单、错误提示、语言、找回密码及多因素流程。管理台和 master 不换主题。图形、样式均由本站提供。
+
+已有测试域先挂载主题并重新创建 identity 容器，在 work 的 Realm settings → Themes 中记录旧值，将 Login theme 和 Account theme 改为 summit。使用独立窗口验证登录、个人资料、退出和再次登录。回退时先恢复原值、验证后再移除挂载。不要重建数据库或覆盖导入已有域。正式环境的主题交付独立评审。
+
 2027-01-01 · 适用 Keycloak 26.8.4 及本机 work 身份域
 
 ## 当前选择

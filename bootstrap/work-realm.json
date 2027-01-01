@@ -1,5 +1,7 @@
 {
   "realm": "work",
+  "loginTheme": "summit",
+  "accountTheme": "summit",
   "enabled": true,
   "registrationAllowed": false,
   "bruteForceProtected": true,

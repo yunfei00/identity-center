@@ -67,3 +67,11 @@
 - PASS · 2027-01-02 北京时间复核 [完整候选代码验收](https://github.com/yunfei00/identity-center/actions/runs/53152048783)，7 个作业全部成功。两个客户端的原令牌在只读到期前仍可用，管理检查在撤权、停用、注销后立即拒绝，身份服务停机返回 503。签名密钥轮换保留旧公钥，邮箱变更后主体保持不变。
 - PASS · `python3 -m tests.audit_images` 完成固定镜像清单扫描。仍有 3 条严重、87 条高危匹配，见[依赖清单](DEPENDENCIES.md)。扫描完成不等于风险解除。
 - NOT_RUN · 未对生产域名、证书、客户业务、真实管理员、恢复时限或负载指标执行现场验收。下一步按目标环境的独立发布流程处置镜像风险并复核[上线条件](../deploy/README.md)。
+
+## 2027-01-02 · 1.5 品牌界面开发
+
+基线 `9576107`。新增 Summit 登录和账号主题，保留上游认证模板与脚本。新建 work 使用只读挂载，存量域手动切换与回滚见 [管理说明](ADMIN.md)。Windows 工作流增加移动端布局与账号中心断言。
+
+- PASS · `python -m unittest discover -s tests` 15 项、`python -m unittest examples.reports.test_example` 2 项、`node --test tests/policy.test.mjs` 17 项。
+- PASS · 本地 Keycloak 26.8.4 ZIP、便携 JRE 21、独立 H2 库和 Edge Playwright 验证中英文登录标题、390 和 1360 像素布局、合成账号登录和个人中心品牌资源。
+- NOT_RUN · 生产部署和存量域变更。上游界面升级须复测样式。下一步开发独立管理门户和受限管理接口。

@@ -1,0 +1,26 @@
+/* This skin extends the bundled, version-matched account SPA. */
+:root {
+  --pf-v5-global--primary-color--100:#1754dd;
+  --pf-v5-global--link--Color:#1754dd;
+  --pf-v5-global--BackgroundColor--200:#f3f6fb;
+  --pf-v5-global--FontFamily--text:"Segoe UI","Microsoft YaHei",sans-serif;
+  --pf-v5-global--FontFamily--heading:var(--pf-v5-global--FontFamily--text);
+}
+body .pf-v5-c-masthead,body .pf-v5-c-masthead .pf-v5-c-toolbar {background:#132c52}
+body .pf-v5-c-masthead .pf-v5-c-brand {width:188px;height:42px;max-width:43vw}
+body .pf-v5-c-page__sidebar {border-right:1px solid #dfe6f1;background:white;color:#132c52}
+body .pf-v5-c-page__sidebar .pf-v5-c-nav__link {color:#2d435f;border-radius:9px;margin:3px 12px}
+body .pf-v5-c-page__sidebar .pf-v5-c-nav__link:is(.pf-m-current,:hover,:focus) {background:#ebf2ff;color:#164fc9}
+body .pf-v5-c-page__sidebar .pf-v5-c-nav__link::after {border:0}
+body .pf-v5-c-page__sidebar .pf-v5-c-nav__item {border:none}
+body .pf-v5-c-page__sidebar .pf-v5-c-nav__item::before {display:none}
+body .pf-v5-c-page__main-section:has(form) {margin:0 24px 24px;background:#fff;border-radius:14px;border:1px solid #e0e7f1}
+@media(max-width:700px){body .pf-v5-c-page__main-section:has(form){margin:0 6px 12px}}
+body .pf-v5-c-card,body .pf-v5-c-panel {box-shadow:0 4px 22px #28375d0a;border:1px solid #e0e7f1;border-radius:15px}
+body .pf-v5-c-page__main-section {background:#f4f7fc}
+body .pf-v5-c-title {color:#142845;font-weight:650}
+body .pf-v5-c-button,body .pf-v5-c-button::after {border-radius:8px}
+body .pf-v5-c-button.pf-m-primary {background:#1754dd}
+body .pf-v5-c-form-control,body .pf-v5-c-form-control::before,body .pf-v5-c-form-control::after {border-radius:7px}
+body .pf-v5-c-form-control {min-height:42px}
+body .pf-v5-c-form-control>input {padding:8px 12px}

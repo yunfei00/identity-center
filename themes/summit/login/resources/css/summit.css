@@ -1,0 +1,75 @@
+/* Preserve Keycloak's own controls, error associations and all authentication flows. */
+#keycloak-bg {
+  --ink:#142542;
+  --brand:#1754dd;
+  background:#fff;
+  color:var(--ink);
+  font:16px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;
+}
+#keycloak-bg .pf-v5-c-login {display:block;padding:0;min-height:100dvh}
+#keycloak-bg .pf-v5-c-login__container {
+  display:grid;grid-template-columns:minmax(0,1.12fr) minmax(480px,1fr);gap:0;
+  grid-template-areas:"art form";padding:0;margin:0;width:100%;max-width:none;min-height:100dvh;
+}
+#kc-header {
+  grid-area:art;align-self:stretch;margin:0;
+  background:#d2e6ff url(../lake.svg) center center/cover no-repeat;
+  padding:clamp(30px,4vw,76px);
+}
+#kc-header #kc-header-wrapper {
+  background:none;padding:0;display:flex;gap:12px;align-items:center;
+  width:auto;height:auto;color:#0d2448!important;font:bold 24px/1.2 "Segoe UI",sans-serif;
+  letter-spacing:-.85px;text-transform:none;white-space:nowrap;
+}
+#kc-header-wrapper::before {content:"";width:40px;height:40px;background:url(../mark.svg) center/contain no-repeat}
+#keycloak-bg .pf-v5-c-login__main {
+  grid-area:form;place-self:center;box-shadow:none;position:static;
+  background:#fff;border:0;width:min(400px,calc(100% - 72px));max-width:none;
+  margin:0;padding:95px 0;min-width:0;
+}
+#keycloak-bg .pf-v5-c-login__main-header,
+#keycloak-bg .pf-v5-c-login__main-body,
+#keycloak-bg .pf-v5-c-login__main-footer {padding:0;margin:0}
+#keycloak-bg .pf-v5-c-login__main-header {display:block;margin-bottom:35px}
+#keycloak-bg .pf-v5-c-login__main-header-utilities {position:absolute;inset:34px 3.5vw auto auto;max-width:170px}
+#keycloak-bg .pf-v5-c-login__main-header-utilities .pf-v5-c-form-control {border:0;box-shadow:none}
+#keycloak-bg #login-select-toggle {color:#4b607b;font-size:14px}
+#kc-page-title {font:700 34px/1.3 "Segoe UI","Microsoft YaHei",sans-serif;letter-spacing:-.7px;color:#112442}
+#keycloak-bg:has(#kc-form-login) #kc-page-title::after {
+  content:"Sign in with your Identity Center account.";
+  display:block;margin-top:10px;font:400 15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;
+  color:#61728a;letter-spacing:normal;
+}
+:lang(zh) #keycloak-bg:has(#kc-form-login) #kc-page-title::after {content:"登录统一账号，继续访问你的应用。"}
+#keycloak-bg .pf-v5-c-form {row-gap:23px}
+#keycloak-bg .pf-v5-c-form__label {font-size:14px;color:#273a58;font-weight:600}
+#keycloak-bg .pf-v5-c-form-control {border:1px solid #cfdaea;border-radius:10px;box-shadow:0 2px 3px #12264a05;background:white}
+#keycloak-bg .pf-v5-c-form-control::before,#keycloak-bg .pf-v5-c-form-control::after,
+#keycloak-bg .pf-v5-c-button::after {display:none}
+#keycloak-bg .pf-v5-c-form-control:focus-within {border-color:#3472ef;box-shadow:0 0 0 3px #236bff19}
+#keycloak-bg .pf-v5-c-form-control input:focus {outline:0}
+#keycloak-bg .pf-v5-c-login__main::before {display:none}
+#keycloak-bg .pf-v5-c-form-control:has([aria-invalid=true]) {border-color:#bf363e}
+#keycloak-bg .pf-v5-c-form-control input {padding:12px 14px;min-height:48px;color:var(--ink);font-size:16px}
+#keycloak-bg .pf-v5-c-input-group {gap:0;align-items:stretch}
+#keycloak-bg .pf-v5-c-input-group__item:has(input) .pf-v5-c-form-control {border-radius:10px 0 0 10px}
+#keycloak-bg .pf-v5-c-input-group button {border:1px solid #cfdaea;border-left:none;border-radius:0 10px 10px 0;color:#526882;min-height:50px}
+#keycloak-bg .pf-v5-c-button.pf-m-primary {
+  background:var(--brand);border-radius:10px;min-height:49px;font-weight:600;
+  box-shadow:0 5px 14px #1754dd26;transition:background .15s;
+}
+#keycloak-bg .pf-v5-c-button.pf-m-primary:hover {background:#103db8}
+#keycloak-bg .pf-v5-c-button:focus-visible {outline:3px solid #7198fb;outline-offset:3px}
+#keycloak-bg a {color:var(--brand)}
+#keycloak-bg #kc-login {letter-spacing:.07em;margin-top:6px}
+#keycloak-bg #kc-totp-secret-key {overflow-wrap:anywhere}
+@media(max-width:800px){
+  #keycloak-bg .pf-v5-c-login__container {display:block}
+  #kc-header {height:clamp(155px,28svh,255px);background-position:center 48%;padding:24px}
+  #kc-header #kc-header-wrapper {font-size:20px;gap:8px}
+  #kc-header-wrapper::before {width:33px;height:33px}
+  #keycloak-bg .pf-v5-c-login__main {margin:auto;padding:38px 0;width:min(410px,calc(100% - 48px));position:relative}
+  #keycloak-bg .pf-v5-c-login__main-header-utilities {position:static;order:-1;align-self:end;margin:0 -6px 4px 0}
+  #keycloak-bg .pf-v5-c-login__main-header {display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:24px}
+  #keycloak-bg #kc-page-title {font-size:28px}
+}
