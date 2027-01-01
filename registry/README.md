@@ -6,6 +6,8 @@
 
 身份域管理员在测试域建立专用机密客户端 `client-registry`，只启用服务账号，关闭标准、隐式和密码流程以及 Full scope allowed。保留 basic、roles 范围，添加 [kc-admin-api 可选范围](https://www.keycloak.org/docs/latest/server_admin/index.html#_admin_permissions)，由工具申请管理 API 专用受众。为其服务账号分配 work 域 realm-management 的 manage-clients，在专属 Scope 中只映射该管理角色。不要授予 realm-admin、用户管理或 master 权限。自动化创建过程可参考 [tests/s3.py](../tests/s3.py) 的 provision 函数。
 
+Keycloak 26.8.4 还限制客户端管理员能创建的协议映射器。仅在独立测试域，由身份域管理员将域属性 `allowedProtocolMapperTypesForClientAdministrators` 设为 `oidc-audience-mapper`。这项设置影响该域内所有客户端管理员。登记服务本身不得修改该白名单。未经评审不得沿用到共享环境。详见 [Keycloak 映射器权限检查](https://github.com/keycloak/keycloak/blob/26.8.4/services/src/main/java/org/keycloak/services/resources/admin/ProtocolMappersResource.java)。
+
 此权限可管理整个 work 域的客户端，包含其他客户端的敏感配置。工具内的标记检查仅限制正常执行路径。凭据只能交给受控的测试执行进程，生产前须按目标客户端进一步限制权限并独立保护审批记录。参见 [Keycloak 管理权限说明](https://www.keycloak.org/docs/latest/server_admin/index.html#_fine_grain_permissions)。
 
 ## 审查与执行

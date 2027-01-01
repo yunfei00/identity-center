@@ -1,0 +1,26 @@
+# 简体中文委派管理台评估
+
+2027-01-01 · 适用 Keycloak 26.8.4 及本机 work 身份域
+
+## 当前选择
+
+沿用原生管理台与个人账号中心。当前验收需要创建和停用用户、授予或移除应用角色、撤销会话和查看审计事件。现有需求没有确定审批人、组织隔离规则或批量导入字段，暂不增加自定义管理后端、用户表或中文管理前端。管理员只能使用本人获授的管理权限。
+
+| 工作 | 当前入口或处理方式 | 验收边界 |
+|---|---|---|
+| 用户创建、改密和停用 | work → Users，业务用户自助操作使用 Account | S1 覆盖创建和禁用，改密流程需单独验收 |
+| 对应用分配 access 或 manager | 用户或组的 Role mapping，按客户端选择 | 同名角色按客户端独立。业务 manager 不产生任何身份域管理权 |
+| 用户离职 | 禁用账号、注销会话并复核权限，保留业务历史引用 | 已签发的本地验签令牌可持续至过期 |
+| 审计 | Events 中的用户事件和管理员事件 | 引导配置已开启，关闭管理员事件详情。生产前需核对留存、访问控制和外送脱敏 |
+| 委派管理 | 在独立测试域评估细粒度管理权限 | 未授权部门管理员或应用管理员。尚无部门、角色或用户组范围清单 |
+| 邀请审批、批量导入 | 需求澄清后再评估受控流程 | 未实现，不提供管理员通用代理接口 |
+
+## 语言与已有实例
+
+此版本的[登录页](https://github.com/keycloak/keycloak/blob/26.8.4/themes/src/main/resources-community/theme/base/login/messages/messages_zh_Hans.properties)、[原生管理台](https://github.com/keycloak/keycloak/blob/26.8.4/js/apps/admin-ui/maven-resources-community/theme/keycloak.v2/admin/messages/messages_zh_Hans.properties)和[账号中心](https://github.com/keycloak/keycloak/blob/26.8.4/js/apps/account-ui/maven-resources-community/theme/keycloak.v3/account/messages/messages_zh_Hans.properties)均有简体中文资源。新建 work 使用 zh-Hans 和 en，默认 zh-Hans。浏览器语言和用户偏好也会影响显示。已有实例通过 Realm settings → Localization 审核调整，重启不会更新已存在的身份域。master 的管理账号语言单独设置。
+
+## 何时扩大范围
+
+先写出委派主体、可管理对象、准许操作、明确拒绝项、审批人和审计留存要求。按 [Keycloak 管理指南](https://www.keycloak.org/docs/latest/server_admin/index.html) 在隔离域验证，例如仅允许管理员为指定组添加指定应用的 access，同时拒绝跨组读取、管理其他客户端、授予身份管理员和自行提权。广泛的管理角色可能绕过细粒度限制，需用不具备这些广泛权限的合成管理员验收。
+
+若原生能力无法满足已确认的流程，再设计独立的受限管理服务和中文界面。用户、凭据、组织和应用角色仍由 Keycloak 唯一维护，审批记录只引用已验证的主体和目标标识。禁止将服务令牌发给浏览器。

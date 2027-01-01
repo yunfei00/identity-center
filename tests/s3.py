@@ -9,6 +9,11 @@ from tests.stack import ROOT, Stack, require
 
 
 def provision(admin):
+    # Realm administrator setup, scoped to this disposable realm. The registry
+    # itself must never be able to modify the realm's mapper allowlist.
+    attributes = admin.api().get('attributes', {})
+    attributes['allowedProtocolMapperTypesForClientAdministrators'] = 'oidc-audience-mapper'
+    admin.api('', 'PUT', {'attributes': attributes})
     admin.api('/clients', 'POST', {
         'clientId': SERVICE, 'protocol': 'openid-connect', 'publicClient': False,
         'serviceAccountsEnabled': True, 'fullScopeAllowed': False,
@@ -40,7 +45,15 @@ def run():
         def api(path, method='GET', body=None):
             if method != 'GET':
                 writes.append(method)
-            return service(path, method, body)
+            try:
+                return service(path, method, body)
+            except HTTPError as error:
+                resource = 'client'
+                for kind in ['scope-mappings', 'roles', 'protocol-mappers']:
+                    if '/' + kind in path:
+                        resource = kind
+                        break
+                raise AssertionError(f'{method} {resource} HTTP {error.code}') from None
 
         for name in ['reports', 'reports-desktop']:
             spec = json.loads((ROOT / 'registry' / (name + '.json')).read_text(encoding='utf-8'))
