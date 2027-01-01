@@ -83,14 +83,18 @@ for attempt in {1..90}; do
     ready=true
     break
   fi
-  if (( attempt % 5 == 0 )) && "${compose[@]}" ps --status exited --services | grep -Eq '^(identity|proxy)$'; then
-    break
+  # Check actual containers, not Compose's service-name listing, during startup.
+  if (( attempt % 10 == 0 )); then
+    states="$("${compose[@]}" ps -a --format '{{.Service}} {{.State}} {{.ExitCode}}')"
+    if grep -Eq '^(identity|proxy) (exited|dead) ' <<< "$states"; then break; fi
   fi
   sleep 2
 done
 if [[ "$ready" != true ]]; then
-  "${compose[@]}" logs identity proxy >"$dir/logs" 2>&1
-  grep -Eo '([A-Za-z]+Exception|[A-Za-z]+Error|permission denied for [a-z]+|certificate verify failed|connection refused|command not found)' "$dir/logs" | sort -u || true
+  echo 'FAIL TLS readiness'
+  "${compose[@]}" ps -a --format '{{.Service}} {{.State}} {{.ExitCode}}'
+  "${compose[@]}" logs identity proxy db >"$dir/logs" 2>&1
+  grep -Eio '([A-Za-z]+Exception|[A-Za-z]+Error|permission denied for [a-z]+|certificate verify failed|connection refused|command not found|address already in use|no such file or directory|password authentication failed|must be owner of [a-z]+|curl: \([0-9]+\)|HTTP [0-9]+)' "$dir/logs" "$dir/curl" | sort -u || true
   exit 1
 fi
 python3 -c 'import json,sys; assert json.load(sys.stdin)["issuer"] == "https://login.example.invalid/realms/work"' <"$dir/discovery"

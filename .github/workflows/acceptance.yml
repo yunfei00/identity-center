@@ -11,6 +11,17 @@ permissions:
   contents: read
 
 jobs:
+  dependencies:
+    name: Pinned image inventory and dependency audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: npm --prefix demo audit --audit-level=high
+      - run: python3 -m tests.audit_images
+
   tls:
     name: HTTPS, database privileges, isolation and rotation
     runs-on: ubuntu-24.04

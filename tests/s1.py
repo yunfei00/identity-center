@@ -50,15 +50,19 @@ def refresh(app, tokens, denied=False):
             raise
 
 
+def check_endpoint(app, token, endpoint, status):
+    req = Request(APPS[app] + endpoint, headers={'Authorization': 'Bearer ' + token})
+    try:
+        with local.open(req, timeout=10) as response:
+            actual = response.status
+    except HTTPError as error:
+        actual = error.code
+    require(actual == status, f'{app}{endpoint} expected {status} received {actual}')
+
+
 def check_api(app, token, expected):
-    for endpoint, status in zip(['/read', '/manage'], expected):
-        req = Request(APPS[app] + endpoint, headers={'Authorization': 'Bearer ' + token})
-        try:
-            with local.open(req, timeout=10) as response:
-                actual = response.status
-        except HTTPError as error:
-            actual = error.code
-        require(actual == status, f'{app}{endpoint} expected {status} received {actual}')
+    for endpoint, status in zip(['/read', '/manage'], expected, strict=True):
+        check_endpoint(app, token, endpoint, status)
 
 
 def matrix(pairs, grants):
@@ -187,9 +191,15 @@ def verify_expiry(old_tokens):
         require(payload['exp'] - payload['iat'] == 300, 'Expected full 300s lifetime')
         expirations.append((payload['exp'], payload['azp'], token))
     print('PASS offline reads only, waiting for real expiration', flush=True)
-    time.sleep(max(0, min(expirations)[0] - 2 - time.time()))
+    # Two serial offline /manage requests may each take the full 3s timeout.
+    # Finish them before sampling the two fast local checks next to exp.
+    time.sleep(max(0, min(expirations)[0] - 15 - time.time()))
     for _, app, token in expirations:
         check_api(app, token, (200, 503))
+    time.sleep(max(0, min(expirations)[0] - 2 - time.time()))
+    for _, app, token in expirations:
+        check_endpoint(app, token, '/read', 200)
+    print('PASS both offline reads just before expiry', flush=True)
     for expires, app, token in sorted(expirations):
         time.sleep(max(0, expires + 1 - time.time()))
         check_api(app, token, (401, 401))
