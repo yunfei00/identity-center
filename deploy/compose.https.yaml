@@ -1,0 +1,42 @@
+# Single-node template for a pre-provisioned PostgreSQL database and a host proxy.
+name: identity-center-https
+services:
+  identity:
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        KCRAW_DB_PASSWORD="$$(cat /run/secrets/db_password)"
+        test -n "$$KCRAW_DB_PASSWORD"
+        export KCRAW_DB_PASSWORD
+        exec /opt/keycloak/bin/kc.sh start
+    environment:
+      KC_HOSTNAME: https://${PUBLIC_HOST:?Set public DNS name}
+      KC_HOSTNAME_ADMIN: https://${ADMIN_HOST:?Set internal admin DNS name}
+      KC_HOSTNAME_STRICT: "true"
+      KC_HTTP_ENABLED: "false"
+      KC_HTTPS_CERTIFICATE_FILE: /run/secrets/tls_chain
+      KC_HTTPS_CERTIFICATE_KEY_FILE: /run/secrets/tls_key
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://${DB_HOST:?Set database DNS name}:5432/identity?sslmode=verify-full&sslrootcert=/run/secrets/db_ca
+      KC_DB_USERNAME: ${DB_USER:?Set dedicated database role}
+      KC_HTTP_ACCESS_LOG_ENABLED: "false"
+      KC_LOG_LEVEL: warn
+    ports: ["127.0.0.1:8443:8443"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    secrets: [db_password, db_ca, tls_chain, tls_key]
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+secrets:
+  db_password:
+    file: ${SECRETS_DIR:?Set external secrets directory}/db_password
+  db_ca:
+    file: ${SECRETS_DIR:?Set external secrets directory}/db_ca.pem
+  tls_chain:
+    file: ${SECRETS_DIR:?Set external secrets directory}/tls_chain.pem
+  tls_key:
+    file: ${SECRETS_DIR:?Set external secrets directory}/tls_key.pem

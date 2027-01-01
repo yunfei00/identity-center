@@ -26,3 +26,20 @@
 - PASS · 本机虚拟环境 `python -m pip check` 和 `python -m unittest examples.reports.test_example -v`，2 项覆盖 PKCE、回调绑定和角色隔离。
 - PASS · [Windows 2025 托管机](https://github.com/yunfei00/identity-center/actions/runs/53147878163/job/164580153077) 使用官方 Keycloak 26.8.4 压缩包、临时开发数据库与已安装的 Edge 执行 `python -m tests.s2`。通过管理 API 登记两个客户端，同一合成用户的网页访问获准，桌面回调后 API 先返回 403，单独授权后返回 200。撤销网页权限后网页返回 403。
 - NOT_RUN · 自动化将地址交给 Edge，未检验用户电脑的默认浏览器关联。示例没有持久保存刷新凭据。后续需在目标 Windows 版本验收默认浏览器启动和企业浏览器策略。
+
+## 2027-01-01 · S3 声明式登记
+
+基线 `e64f295`，首版 `7cbf7d1`。新增登记清单、离线校验、只读预览、变更摘要、受限服务执行和执行后核对，拒绝接管未标记客户端。
+
+- PASS · `python -m unittest discover -s tests -v` 13 项。两份清单分别通过 `python -m registry.register validate`。
+- FAIL · [第一次联调](https://github.com/yunfei00/identity-center/actions/runs/53148373128/job/164581718311) 未得到预期的用户读取拒绝状态。依据官方管理接口规范，在 `bc1955e` 为执行服务添加可选 kc-admin-api 范围并在申请令牌时显式请求。
+- FAIL · [第二次联调](https://github.com/yunfei00/identity-center/actions/runs/53148641980/job/164582554252) 确认用户读取返回 403，但后续登记收到 403。`8998d8f` 仅在隔离验收域中由管理员放行 oidc-audience-mapper，保持管理服务无身份域管理权。
+
+- PASS · [第三次联调](https://github.com/yunfei00/identity-center/actions/runs/53148946881/job/164583498157) 运行 `python -m tests.s3`，用户查询被拒、变更摘要不匹配被拒，两客户端的预览、新建、更新、角色映射与重复执行零写入均通过。仍需限制服务可以管理的客户端范围，测试域的映射器白名单不能直接部署到共享环境。下一项为 S5。
+
+## 2027-01-01 · S4 管理台评估
+
+基线 `7cbf7d1`，评估及变更见 `bc1955e`、`8998d8f`。
+
+- PASS · [原生管理台评估](ADMIN.md) 决定继续使用 Keycloak，不增加自建身份表或管理后端。按 26.8.4 版本资源将新 work 域的简体中文标识调整为 zh-Hans。[Windows Edge 测试](https://github.com/yunfei00/identity-center/actions/runs/53148641980/job/164582554587) 运行 `python -m tests.s2` 确认原生中文登录按钮和后续授权。
+- NOT_RUN · 未执行全部管理台翻译覆盖、跨部门委派和审批流程测试。未收到具体委派范围，不给业务管理员分配身份域权限。若确认委派对象与操作范围，再以合成管理员验收。
