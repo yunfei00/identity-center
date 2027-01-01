@@ -1,0 +1,9 @@
+{
+  "client_id": "reports-desktop",
+  "type": "desktop",
+  "owner": "demo-team",
+  "callback": "http://127.0.0.1:8184/callback",
+  "logout": "http://127.0.0.1:8184/",
+  "audience": "reports-api",
+  "roles": ["access"]
+}
