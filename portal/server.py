@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from . import licenses, security
-from .config import APPS, CLIENT, DATA, ISSUER, MANAGEMENT, ROOT, SITE
+from .config import APPS, AUTHORITY, CLIENT, DATA, ISSUER, MANAGEMENT, ROOT
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 Actor = Annotated[security.Session, Depends(security.require_admin)]
@@ -25,7 +25,7 @@ APP_ROLES = {'access', 'manager'}
 
 @app.middleware('http')
 async def protect(request, call_next):
-    if (request.headers.get('host') != SITE.split('//')[1] or
+    if (request.headers.getlist('host') != [AUTHORITY] or
             (request.url.path.startswith('/api/') and
              request.headers.get('sec-fetch-site', 'same-origin') not in ('same-origin', 'none'))):
         return JSONResponse({'detail': 'Forbidden'}, 403)

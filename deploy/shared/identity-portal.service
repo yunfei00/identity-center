@@ -1,0 +1,35 @@
+[Unit]
+Description=Identity Center HTTPS portal
+After=docker.service network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+CapabilityBoundingSet=
+StateDirectory=identity-portal
+StateDirectoryMode=0700
+UMask=0077
+EnvironmentFile=/etc/identity-center-https/portal.env
+Environment=IC_STATE_DIR=/var/lib/identity-portal
+LoadCredential=client.secret:/etc/identity-center-https/client.secret
+Environment=IC_SECRET_FILE=%d/client.secret
+WorkingDirectory=/opt/identity-portal/current
+ExecStart=/opt/identity-portal/current/venv/bin/python -B -s -m portal.server
+Restart=on-failure
+RestartSec=5
+MemoryMax=384M
+TasksMax=96
+
+[Install]
+WantedBy=multi-user.target

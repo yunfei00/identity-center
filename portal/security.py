@@ -14,13 +14,14 @@ from fastapi.responses import RedirectResponse
 import jwt
 import requests
 
-from .config import (ADMIN, AUDIENCE, CALLBACK, CLIENT, DATA, ISSUER,
-                     PERMISSIONS, PORT, PROTOCOL, SITE)
+from .config import (ADMIN, AUDIENCE, BACKCHANNEL, CALLBACK, CLIENT, DATA, HTTPS,
+                     ISSUER, PERMISSIONS, PORT, PROTOCOL, PROXY_HEADERS, SITE)
 
 
 def fetch(url, *, method='GET', bearer=None, **kwargs):
     with requests.Session() as http:
         http.trust_env = False
+        http.headers.update(PROXY_HEADERS)
         if bearer:
             http.headers['Authorization'] = 'Bearer ' + bearer
         try:
@@ -35,7 +36,7 @@ def fetch(url, *, method='GET', bearer=None, **kwargs):
 
 def verify(encoded, audience):
     header = jwt.get_unverified_header(encoded)
-    keys = fetch(PROTOCOL + 'certs')['keys']
+    keys = fetch(BACKCHANNEL + 'certs')['keys']
     key, = [k for k in keys if k.get('kid') == header.get('kid') and k.get('use') == 'sig'
             and k.get('kty') == 'RSA' and k.get('alg') == 'RS256']
     body = jwt.decode(encoded, jwt.PyJWK.from_dict(key).key, algorithms=['RS256'],
@@ -90,8 +91,9 @@ class Store:
 
 
 flows, sessions = Store(256), Store(512)
-COOKIE = 'ic_session_' + str(PORT)
-PENDING = 'ic_flow_' + str(PORT)
+COOKIE = '__Host-ic-session' if HTTPS else 'ic_session_' + str(PORT)
+PENDING = '__Host-ic-flow' if HTTPS else 'ic_flow_' + str(PORT)
+FLOW_PATH = '/' if HTTPS else '/callback'
 
 
 def client():
@@ -100,6 +102,7 @@ def client():
                           scope='openid profile email kc-admin-api',
                           token_endpoint_auth_method='client_secret_basic')
     oauth.trust_env = False
+    oauth.headers.update(PROXY_HEADERS)
     return oauth
 
 
@@ -110,7 +113,8 @@ def login():
                                                     code_verifier=verifier)
     ticket = flows.insert(Flow(time.time() + 180, state, nonce, verifier))
     response = RedirectResponse(url, 303)
-    response.set_cookie(PENDING, ticket, max_age=180, httponly=True, samesite='lax', path='/callback')
+    response.set_cookie(PENDING, ticket, max_age=180, httponly=True, secure=HTTPS,
+                        samesite='lax', path=FLOW_PATH)
     return response
 
 
@@ -121,7 +125,7 @@ def exchange(request):
             or 'error' in params or len(params.getlist('code')) != 1 or not params['code']):
         raise ValueError('Unrecognized flow')
     with client() as oauth:
-        result = oauth.fetch_token(PROTOCOL + 'token', grant_type='authorization_code',
+        result = oauth.fetch_token(BACKCHANNEL + 'token', grant_type='authorization_code',
                                    code=params['code'], code_verifier=flow.verifier,
                                    timeout=8, allow_redirects=False)
     token = result['access_token']
@@ -143,8 +147,8 @@ def callback(request: Request):
         # Never put the code, token, callback URL or upstream messages into logs.
         return RedirectResponse('/?error=login', 303)
     response = RedirectResponse('/', 303)
-    response.delete_cookie(PENDING, path='/callback')
-    response.set_cookie(COOKIE, sessions.insert(session), httponly=True, samesite='lax',
+    response.delete_cookie(PENDING, path=FLOW_PATH, secure=HTTPS, httponly=True)
+    response.set_cookie(COOKIE, sessions.insert(session), httponly=True, secure=HTTPS, samesite='lax',
                         max_age=max(1, int(session.expires-time.time())))
     return response
 
@@ -161,7 +165,7 @@ def session_for(request: Request):
 
 def current(request: Request):
     session = session_for(request)
-    info = fetch(PROTOCOL + 'userinfo', bearer=session.token)
+    info = fetch(BACKCHANNEL + 'userinfo', bearer=session.token)
     if info.get('sub') != session.sub:
         raise HTTPException(401)
     return session, info
@@ -185,5 +189,5 @@ def logout(request: Request):
     from fastapi.responses import JSONResponse
     url = PROTOCOL + 'logout?' + urlencode({'client_id': CLIENT, 'post_logout_redirect_uri': SITE + '/'})
     response = JSONResponse({'redirect': url})
-    response.delete_cookie(COOKIE)
+    response.delete_cookie(COOKIE, secure=HTTPS, httponly=True)
     return response

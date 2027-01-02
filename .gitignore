@@ -15,4 +15,8 @@ __pycache__/
 backups/
 portal/dist/
 portal/.runtime/
+*.secret
+**/portal.env
+**/login.txt
+**/portal.sqlite3*
 *.tsbuildinfo

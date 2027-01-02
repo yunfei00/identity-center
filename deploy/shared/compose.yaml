@@ -1,0 +1,65 @@
+# Dedicated evaluation stack. No demo clients, start-dev, realm imports or public backend ports.
+services:
+  db:
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    environment:
+      POSTGRES_DB: identity
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_owner
+    secrets: [db_owner, db_runtime]
+    volumes:
+      - data:/var/lib/postgresql/data
+      - ./init-role.sh:/docker-entrypoint-initdb.d/10-role.sh:ro
+    restart: unless-stopped
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d identity"]
+      interval: 3s
+      retries: 40
+    logging: &logging
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "3"
+  identity:
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        export KCRAW_DB_PASSWORD="$$(cat /run/secrets/db_runtime)"
+        test -n "$$KCRAW_DB_PASSWORD"
+        if [ -f /run/secrets/bootstrap ]; then
+          export KC_BOOTSTRAP_ADMIN_USERNAME=setup-only
+          export KC_BOOTSTRAP_ADMIN_PASSWORD="$$(cat /run/secrets/bootstrap)"
+        fi
+        exec /opt/keycloak/bin/kc.sh start
+    environment:
+      KC_HOSTNAME: ${IC_PUBLIC_ORIGIN:?Set the HTTPS origin}
+      KC_HOSTNAME_STRICT: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_PROXY_TRUSTED_ADDRESSES: ${IC_PROXY_IP:-127.0.0.1}
+      KC_HTTP_ACCESS_LOG_ENABLED: "false"
+      KC_LOG_LEVEL: warn
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/identity
+      KC_DB_USERNAME: ic_runtime
+      IC_PORTAL_URL: ${IC_PUBLIC_ORIGIN}/
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:${IC_KC_PORT:-18440}:8080"]
+    volumes:
+      - ../../themes/summit:/opt/keycloak/themes/summit:ro
+    secrets: [db_runtime]
+    restart: unless-stopped
+    mem_limit: 1536m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+secrets:
+  db_owner:
+    file: ${IC_KEYS:?Set absolute private directory}/db_owner
+  db_runtime:
+    file: ${IC_KEYS}/db_runtime
+volumes:
+  data:

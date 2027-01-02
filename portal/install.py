@@ -4,7 +4,7 @@ import getpass
 import os
 from urllib.error import HTTPError
 
-from .config import (APPS, AUDIENCE, CALLBACK, CLIENT, DATA, MANAGEMENT,
+from .config import (APPS, AUDIENCE, CALLBACK, CLIENT, DATA, HTTPS, MANAGEMENT,
                      PERMISSIONS, SITE)
 
 
@@ -64,7 +64,7 @@ def main():
     print('No service account, user creation, or admin grants.')
     if not args.apply:
         return
-    if KC_PORT != 8180:
+    if HTTPS or KC_PORT != 8180:
         raise SystemExit('Manual enrollment requires the default local test port')
     DATA.mkdir(mode=0o700, exist_ok=True)
     dest = DATA / 'client.secret'

@@ -1,0 +1,7 @@
+# Only for the first start of a fresh isolated database. Omit on subsequent starts.
+services:
+  identity:
+    secrets: [bootstrap]
+secrets:
+  bootstrap:
+    file: ${IC_KEYS}/bootstrap

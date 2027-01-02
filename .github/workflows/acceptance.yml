@@ -29,7 +29,7 @@ jobs:
           npm --prefix portal run build
           python -m pip install -r portal/requirements.txt -r tests/browser-requirements.txt
           python -m pip check
-          python -m unittest tests.license_check
+          python -m unittest tests.license_check tests.https_check
       - run: python -m tests.portal_check
 
   dependencies:
