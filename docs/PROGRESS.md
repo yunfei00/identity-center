@@ -112,3 +112,12 @@
 - FAIL · 首次补充检查在 320 像素的英文设备页等待桌面列表标识超时。PASS · 核对原生小屏布局的实际标题、列表和返回动作后，确认设备页无横向溢出，并成功回到门户。
 - PASS · [开发分支隔离验收](https://github.com/yunfei00/identity-center/actions/runs/53217564639) 覆盖提交 `c093a32`，8 项均通过，包含账号页返回、门户权限、单点登录和令牌过期检查。
 - NOT_RUN · 未调整腾讯云或生产实例。主题依赖 Keycloak 26.8.4 的界面结构，下次升级时需复核返回入口和移动端布局。
+
+## 2027-01-02 · 合并主分支、试用升级与发布评估
+
+基线 `9576107`。获授权将 `dev/identity-portal` 快进合并至 main 的 `9ee7abd`，在已有隔离试用实例升级主题并增加中文门户。保留原始配置、数据库卷和回环访问方式。已有域通过管理 API 单独登记门户和切换主题。
+
+- PASS · `git diff --check`、`npm --prefix portal ci --ignore-scripts`、`npm --prefix portal run build`、离线依赖检查和 `python -m unittest tests.license_check` 通过。[主分支回归](https://github.com/yunfei00/identity-center/actions/runs/53234335043) 8 项通过。
+- PASS · `pg_dump -Fc`、摘要核对和断网临时库 `pg_restore --exit-on-error --single-transaction` 通过。已复核原有两个合成账号和应用。身份容器重建后 `python3 check_ready.py` 通过，域标识、签名公钥、账号主体与原有角色均保留。
+- PASS · 隔离 Edge 会话调用 `tests.portal_check.authenticate`、`account_roundtrip` 及 `tests.s1.login`、`check_api`。两种身份登录、管理接口权限、资料页刷新、移动安全页返回及两个应用的单点登录通过。管理接口对普通用户返回 403。门户开机自启配置、回环监听及 SQLite 完整性检查通过。
+- NOT_RUN · 生产部署、真实数据迁移、跨存储联合恢复、商业许可强制执行和新稳定版发布。下一步按[稳定版评估](VERIFICATION.md#稳定版评估)处置镜像匹配项并验证门户正式部署和升级流程。

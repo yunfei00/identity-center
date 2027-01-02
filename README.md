@@ -1,6 +1,6 @@
 # Identity Center · 统一用户管理中心
 
-**开发分支**　新增 [中文管理门户](portal/README.md)、[Summit 登录页及账号主题](docs/ADMIN.md)。开发版仅用于本机隔离验收，以下 1.0.0 说明适用于基础服务。
+**main · 未发布的试用功能**　[中文门户](portal/README.md)、[Summit 登录与账号主题](docs/ADMIN.md) 和在线许可试验已合入主分支。仅限隔离环境和合成账号。门户需要单独登记并启动，启动后可从个人资料和账号安全返回首页。发布范围见[稳定版评估](docs/VERIFICATION.md#稳定版评估)。
 
 **1.0.0 · 接入契约 v1**　身份中心提供 Keycloak 原生管理台、用户自助中心、独立 PostgreSQL 库和 work 身份域。两个验收站点各自使用独立的 OIDC 客户端和 API 受众。关闭所有示例后仍可管理用户。版本范围与历史实例升级步骤见[发行说明](CHANGELOG.md)。
 
