@@ -1,8 +1,8 @@
 # Identity Center 中文门户 · 开发版
 
-Vue 3、TypeScript、Tailwind CSS、Element Plus 前端和 FastAPI 同源部署，限定本机回环。使用 work 中单独的机密客户端 identity-portal。密码输入、临时密码、多因素认证、个人资料和安全设置保留在 Keycloak。门户没有用户表，不接收用户口令，不提供通用管理 API 代理。
+Vue 3、TypeScript、Tailwind CSS、Element Plus 前端和 FastAPI 同源部署。后端仅监听回环。多台电脑通过[独立 HTTPS 入口](../deploy/shared/README.md)访问。使用 work 中单独的机密客户端 identity-portal。密码输入、临时密码、多因素认证、个人资料和安全设置保留在 Keycloak。门户没有用户表，不接收用户口令，不提供通用管理 API 代理。
 
-## 初始登记
+## 本机开发环境初始登记
 
 在仓库根目录使用全新的隔离 Compose 项目、Python 3.13 虚拟环境及 Node 24。没有其他服务占用 8180、8181、8182、8185 时，先按根目录说明运行 init.py、启动 Compose 和示例，确认 check_ready.py 通过。只使用合成账号。
 
@@ -25,7 +25,7 @@ python -m portal.server
 - 应用清单位于 apps.json。按现有客户端及固定回环网址配置。启用新应用需独立登记、审核作用域和实时角色映射。门户可查看应用、分配直接 access/manager 角色。不能新增任意客户端、修改回调、授予管理角色或操作服务账号。管理员本人及持有门户或域管理角色的目标受保护。
 - 部门是带标记的顶级 Keycloak 组。当前显示前 200 个顶级组中的门户部门。仅操作没有附加角色的部门。拒绝将部门直接变成授权策略。
 - 审计 SQLite 仅存操作时间、主体和目标标识、操作类型及状态。用户创建和部门创建记录域标识。写入前记录意图，中断时保留待核实状态，另可查 Keycloak 管理事件。原生管理员可绕过门户直接使用自己获授的权限。上线需独立细化权限和审计留存。
-- 只供单进程、本机开发验收。同一主机不同端口共享 Cookie 边界，需确保所有回环服务可信。正式环境须独立域名、TLS、Secure Cookie、MFA、分布式会话、独立存储、受控日志和重新评审的权限范围。禁止向公网转发开发端口。
+- 仅单进程试用。配置 `IC_PUBLIC_ORIGIN` 后仅接受明确的 HTTPS 来源，使用 Secure、HttpOnly 和 __Host- 前缀的会话 Cookie，默认不加载回环示例应用。同一主机不同端口共享 Cookie 边界，应使用专用主机。正式环境须复核会话恢复、MFA 策略、独立存储、日志与权限范围。禁止向公网转发开发端口。
 - 隔离验收运行 `python -m pip install -r tests/browser-requirements.txt` 后执行 `python -m tests.portal_check`。需 Chrome、Docker、已构建的前端，测试会新建并移除独立的 Compose 项目。
 
 ## 在线许可试验

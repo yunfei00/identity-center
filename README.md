@@ -1,6 +1,6 @@
 # Identity Center · 统一用户管理中心
 
-**main · 未发布的试用功能**　[中文门户](portal/README.md)、[Summit 登录与账号主题](docs/ADMIN.md) 和在线许可试验已合入主分支。仅限隔离环境和合成账号。门户需要单独登记并启动，启动后可从个人资料和账号安全返回首页。发布范围见[稳定版评估](docs/VERIFICATION.md#稳定版评估)。
+**main · 未发布的试用功能**　[中文门户](portal/README.md)、[Summit 登录与账号主题](docs/ADMIN.md) 和在线许可试验仅用于隔离环境及合成账号。单机试用参照下文。多台电脑访问请用[独立 HTTPS 试用部署](deploy/shared/README.md)，可配置内网 IP、公网 IP 或域名。不要公开根目录的开发端口。
 
 **1.0.0 · 接入契约 v1**　身份中心提供 Keycloak 原生管理台、用户自助中心、独立 PostgreSQL 库和 work 身份域。两个验收站点各自使用独立的 OIDC 客户端和 API 受众。关闭所有示例后仍可管理用户。版本范围与历史实例升级步骤见[发行说明](CHANGELOG.md)。
 
@@ -53,4 +53,4 @@ S3 使用 `python -m tests.s3` 验证登记服务的权限、只读预览和重�
 
 ## 上线边界
 
-根目录 compose.yaml 只供回环地址调试，使用 start-dev、HTTP 及本地开发凭据。不得用于生产或向局域网开放。生产部署采用独立[HTTPS 模板与发布流程](deploy/README.md)，需要自备域名、受信证书、管理网络和外部 PostgreSQL。GitHub 发布源码不会执行部署或迁移真实数据。
+根目录 compose.yaml 只供回环地址调试，使用 start-dev、HTTP 及本地开发凭据。独立 HTTPS 试用栈使用 Keycloak 的 start 模式、全新数据库和限于回环的后端。正式部署采用独立[HTTPS 模板与发布流程](deploy/README.md)，另行验收管理网络、证书、数据库、审计与恢复。GitHub 发布源码不会执行部署或迁移真实数据。

@@ -121,3 +121,13 @@
 - PASS · `pg_dump -Fc`、摘要核对和断网临时库 `pg_restore --exit-on-error --single-transaction` 通过。已复核原有两个合成账号和应用。身份容器重建后 `python3 check_ready.py` 通过，域标识、签名公钥、账号主体与原有角色均保留。
 - PASS · 隔离 Edge 会话调用 `tests.portal_check.authenticate`、`account_roundtrip` 及 `tests.s1.login`、`check_api`。两种身份登录、管理接口权限、资料页刷新、移动安全页返回及两个应用的单点登录通过。管理接口对普通用户返回 403。门户开机自启配置、回环监听及 SQLite 完整性检查通过。
 - NOT_RUN · 生产部署、真实数据迁移、跨存储联合恢复、商业许可强制执行和新稳定版发布。下一步按[稳定版评估](VERIFICATION.md#稳定版评估)处置镜像匹配项并验证门户正式部署和升级流程。
+
+## 2027-01-02 · 公网与内网 HTTPS 试用入口
+
+基线 `04429ef`。分支 `dev/https-portal` 的应用提交 `9af8e38` 将固定 HTTPS 入口与本机后端分离，提供 IP、域名及自定义端口的[试用部署步骤](../deploy/shared/README.md)。使用独立 Compose 项目、全新卷、合成账号及原生 MFA。旧试用实例保持原有入口，两个实例不共用身份与口令。已获合并 main 与部署公网试用授权。
+
+- PASS · `npm --prefix portal run build`、`python -m unittest discover -s tests` 15 项、`python -m unittest tests.https_check tests.license_check examples.reports.test_example` 8 项和 `node --test tests/policy.test.mjs` 17 项。检查了固定来源、HTTPS 回调、Cookie 和错误配置拒绝。
+- FAIL · 备选高端口的公网连通性检查超时。PASS · 标准 HTTPS 端口可达，HTTP-01 校验路径通过。初次按本机平台解析证书依赖时包含 Windows 专属包，改用 Linux 目标环境生成锁定清单。改用 Certbot 的命令入口后 IP 证书签发、链校验和独立续期检查通过。
+- PASS · `docker compose config --quiet`、`python3 -m deploy.shared.setup` 与 `nginx -t`。回环预验收使用真实 IP 证书，管理台、master、健康和指标均不可访问。受限操作员在独立 Edge 中完成首次 TOTP 绑定和二次登录。两类账号的资料、安全页、退出、接口权限均通过。已删除一次性验收身份与引导管理员，身份容器卸载引导凭据后重启，保留两名试用用户。已校验初始 PostgreSQL 归档与 SQLite 快照。
+- PASS · [分支验收](https://github.com/yunfei00/identity-center/actions/runs/53237774781) 8 项通过，包括 SSO、真实过期边界、Windows、HTTPS、升级与回退。镜像扫描完成，Keycloak 仍有 1 条严重和 1 条高危匹配，需进一步评估实际影响。
+- NOT_RUN · 未接入真实业务用户，未在公司网络安装内网证书，未等待首次证书到期续签。下一步核对合并后线上 TLS、登录及旧站点兼容。
